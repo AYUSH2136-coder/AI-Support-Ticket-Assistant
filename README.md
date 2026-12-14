@@ -83,11 +83,11 @@ The data is small on purpose: 5 module notes, 65 past tickets, 20 practice ticke
 
 | Step | Read | Time |
 |---|---|---|
-| 1 | `data/modules/*.txt` and `data/README.md` | about 30 min |
-| 2 | [`docs/BUILD.md`](docs/BUILD.md): what to output and which commands to support | about 15 min |
-| 3 | Build your system | most of your time |
-| 4 | [`validation/VALIDATION.md`](validation/VALIDATION.md): make `metrics.json`, run the check script | about 10 min |
-| 5 | [`docs/REPORT.md`](docs/REPORT.md): write `report.md` | about 1 hour |
+| 1 | `data/modules/*.txt` and `data/README.md` | 
+| 2 | [`docs/BUILD.md`](docs/BUILD.md): what to output and which commands to support | 
+| 3 | Build your system | 
+| 4 | [`validation/VALIDATION.md`](validation/VALIDATION.md): make `metrics.json`, run the check script | 
+| 5 | [`docs/REPORT.md`](docs/REPORT.md): write `report.md` | 
 
 ## 5. What to submit: exactly two files
 
@@ -113,5 +113,3 @@ submission/
 
 - **Your own work.** AI coding tools (Copilot, ChatGPT, Claude, Cursor, …) are allowed for the code. The report must be written by you. Copying another person's project is not allowed.
 - **No shortcuts.** Do not write answers into your code for specific ticket IDs or ticket texts. Your system must work on tickets it has never seen.
-- **Data.** The data is synthetic or anonymised. Use it only for this assignment, and do not try to identify real clients.
-- **What happens next.** We review every submission. Shortlisted candidates are invited to a 30-minute call to walk us through their work.
