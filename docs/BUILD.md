@@ -12,7 +12,7 @@ This is only the **output format**. How you produce each field is your design.
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `solvable_by_ai`          | `value` (true or false), `confidence` (0 to 1), `reason` (one sentence). R1.                                                                                              |
 | `clarity`                 | `is_clear`, `missing_information` (a list, e.g. `["exact error message"]`), `suggested_rewrite` (required when `is_clear` is false). R2.                                  |
-| `classification`          | `module`, `sub_module` (free text or null), `category` (one of the values in the schema). R6.                                                                             |
+| `classification`          | `module`: one of `finance`, `inventory`, `sales`, `procurement`, `hr_payroll`, or `other` if none fits. R6.   |
 | `requires_technical_team` | true if a developer is needed. R4.                                                                                                                                        |
 | `visibility`              | `"manual"` = goes to a person (not handled by AI) · `"technical_restricted"` = developer fix, kept private · `"direct"` = can be shown to all                             |
 | `solution`                | Text that is safe to show to the client and support staff: `summary`, `steps`, `audience`. **Never** put the developer fix here. Null only when visibility is `"manual"`. |
@@ -44,15 +44,16 @@ We will run your code ourselves, so these commands must work **exactly as writte
 # 1. Build your search index (or do nothing if you don't need one)
 python -m solution index --tickets data/tickets/past_tickets.json
 
-# 2. Analyse tickets: reads a JSONL of tickets, writes a JSONL of predictions (one line per ticket)
-python -m solution predict --input data/tickets/some_tickets.jsonl --output predictions.jsonl
+# 2. Analyse tickets: reads a JSONL file (one ticket per line, in the format of ticket_input.schema.json), writes a JSONL of predictions (one line per ticket)
+#    To try it, make a file from the `input` part of the tickets in practice_tickets.json.
+python -m solution predict --input my_tickets.jsonl --output predictions.jsonl
 
 # 3. Compute the 5 metrics on a file with correct answers, and write metrics.json
 python -m solution evaluate --gold data/tickets/practice_tickets.json --out submission/metrics.json
 
 # 4. Show one ticket as a given person would see it (prints JSON to the screen)
-python -m solution view --predictions predictions.jsonl --ticket-id T-20002 --role client
-python -m solution view --predictions predictions.jsonl --ticket-id T-20002 --role developer --user dev_17 --assigned-to dev_17
+python -m solution view --predictions predictions.jsonl --ticket-id T-90001 --role client
+python -m solution view --predictions predictions.jsonl --ticket-id T-90001 --role developer --user dev_17 --assigned-to dev_17
 ```
 
 What each command must do:

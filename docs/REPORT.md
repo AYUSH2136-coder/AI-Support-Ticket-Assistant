@@ -1,7 +1,7 @@
 # `report.md`: short, and written by you
 
 **Write the report yourself, by hand. Do not use ChatGPT, Claude or any other AI to write or rewrite it.**
-AI tools are fine for your *code*. A spell-checker or grammar-checker is fine for the report.
+AI tools are fine for your *code*. A spell-checker is fine for the report. Anything that rewrites your sentences, including AI grammar tools, is not.
 Short bullet points and simple English are perfectly fine, and polished text earns nothing extra. We will go through your report with you in the interview.
 
 1. Copy `submission_templates/report.md` to `submission/report.md`.
@@ -9,7 +9,7 @@ Short bullet points and simple English are perfectly fine, and polished text ear
 3. Write under each of the **7 `##` headings**. Keep them **exactly** as they are, in the same order. Do not add any other headings.
 4. Stay within each section's **word limit**. The whole report is **at most 1,200 words**; about 1,000 is plenty. Code blocks and tables are not counted.
 5. Be specific: mention real ticket IDs, real numbers and real file names from your repo.
-6. Use plain Markdown: no HTML tags, no images. Section 2 must contain **one Mermaid diagram** of your design. GitHub shows these as pictures: write ````mermaid` and then your diagram code.
+6. Use plain Markdown: no HTML tags, no images. Section 2 must contain **one Mermaid diagram** of your design. GitHub shows these as pictures: start the block with three backticks and the word `mermaid`, put your diagram code inside, and close it with three backticks. `submission_templates/report.md` shows how.
 7. The numbers in the section 6 table and `avg_cost_usd_per_ticket` in the front-matter must be **exactly the same** as in `metrics.json`.
 8. **Delete all the `<!-- ... -->` comments** from the template when you are done.
 

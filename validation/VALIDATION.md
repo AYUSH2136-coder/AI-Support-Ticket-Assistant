@@ -13,8 +13,8 @@ Create it by running `python -m solution evaluate --gold data/tickets/practice_t
   "dataset": "practice_tickets.json",
   "n_tickets": 20,
   "metrics": {
-    "solvability_accuracy": 0.8333,
-    "clarity_f1": 1.0,
+    "solvability_accuracy": 0.85,
+    "clarity_f1": 0.8333,
     "technical_routing_f1": 0.8571,
     "citation_hit_rate": 0.75,
     "avg_cost_usd_per_ticket": 0.0123
@@ -29,7 +29,7 @@ Calculate the 5 metrics **exactly** like this, over **all** tickets in the file:
 | `solvability_accuracy`    | (number of tickets where your `solvable_by_ai.value` equals `gold.solvable_by_ai`) ÷ (number of tickets)                                                                                                                          |
 | `clarity_f1`              | F1 score where a "positive" is an **unclear** ticket. Gold positive means `gold.is_clear` is false. Predicted positive means your `clarity.is_clear` is false.                                                                    |
 | `technical_routing_f1`    | F1 score where a "positive" is a ticket that **needs a developer**. Gold positive means `gold.requires_technical_team` is true. Predicted positive means your `requires_technical_team` is true.                                  |
-| `citation_hit_rate`       | Look only at tickets where the gold `relevant_source_ids` is non-empty. Count how many of those have **at least one** of your citation IDs in that gold list, and divide by how many such tickets there are. |
+| `citation_hit_rate`       | Look only at tickets where the gold `relevant_source_ids` is non-empty. Count how many of those have **at least one** of your citation IDs in that gold list, and divide by how many such tickets there are (if there are none, the value is 0). |
 | `avg_cost_usd_per_ticket` | The average of `telemetry.cost_usd` over all tickets. Use 0 for a local model.                                                                                                                                                    |
 
 **F1 in short:**

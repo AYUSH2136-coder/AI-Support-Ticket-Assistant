@@ -37,9 +37,9 @@ A small practice exam: tickets with the correct answers, for testing your system
 
 | `gold` field | Meaning |
 |---|---|
-| `solvable_by_ai` | true or false |
+| `solvable_by_ai` | true or false. True means this is a normal support problem the assistant should try to handle. It does **not** mean our data has the answer. A real problem we have no answer for is still true. Things like training or new features are false. |
 | `is_clear` | true or false |
-| `module`, `category` | Correct classification |
+| `module` | The correct module |
 | `requires_technical_team` | true if a developer is needed |
 | `relevant_source_ids` | Knowledge-base sources a good answer would use: past ticket IDs and/or module note IDs (may be empty) |
 | `reference_solution` | A short correct answer written by our support team |

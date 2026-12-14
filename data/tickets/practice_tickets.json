@@ -14,7 +14,6 @@
       "solvable_by_ai": true,
       "is_clear": false,
       "module": "finance",
-      "category": "data_issue",
       "requires_technical_team": false,
       "reference_solution": "Ask for a sample and the saved upload profile; do not assume the cause yet. If its heading is being read as a transaction, copy the profile, start at row 2, preview and check for an earlier load before importing once.",
       "relevant_source_ids": [
@@ -37,7 +36,6 @@
       "solvable_by_ai": true,
       "is_clear": true,
       "module": "inventory",
-      "category": "data_issue",
       "requires_technical_team": false,
       "reference_solution": "Use the original serial list and set its Serial column to Text. Check the starting zeroes in preview before replacing the failed draft and importing once.",
       "relevant_source_ids": [
@@ -60,7 +58,6 @@
       "solvable_by_ai": true,
       "is_clear": true,
       "module": "sales",
-      "category": "bug",
       "requires_technical_team": true,
       "reference_solution": "Public: send this to the technical team. Assigned developer only: compare so-save-handler with SO_SAVE_REQUEST, apply HF-9.2.6-044, cancel only a confirmed unposted duplicate and test a delayed save.",
       "relevant_source_ids": [
@@ -83,7 +80,6 @@
       "solvable_by_ai": true,
       "is_clear": false,
       "module": "hr_payroll",
-      "category": "bug",
       "requires_technical_team": true,
       "reference_solution": "Ask for the clock records, upload and pay approval status; send to technical for checking. Assigned developer only, if raw records are single and pay is unapproved: stop att-summary-worker, check ATT_IMPORT_CHECKPOINT, apply HF-9.2.6-063 and rebuild only that summary; compare with HR.",
       "relevant_source_ids": [
@@ -106,7 +102,6 @@
       "solvable_by_ai": true,
       "is_clear": false,
       "module": "procurement",
-      "category": "configuration",
       "requires_technical_team": false,
       "reference_solution": "Ask for the supplier file, one rejected part, intended item and purchase unit. If the part link is missing, the buyer adds the approved link and unit in Supplier Catalogue > Item Mapping, then previews before importing.",
       "relevant_source_ids": [
@@ -129,7 +124,6 @@
       "solvable_by_ai": true,
       "is_clear": true,
       "module": "finance",
-      "category": "report",
       "requires_technical_team": false,
       "reference_solution": "Turn on Show cancelled in the cash book for this review. Cancelled payments must not count as paid money.",
       "relevant_source_ids": [
@@ -152,7 +146,6 @@
       "solvable_by_ai": true,
       "is_clear": true,
       "module": "inventory",
-      "category": "data_issue",
       "requires_technical_team": false,
       "reference_solution": "Do not edit the date to make expired goods usable. Stores follows the disposal or return process.",
       "relevant_source_ids": [
@@ -175,7 +168,6 @@
       "solvable_by_ai": true,
       "is_clear": false,
       "module": "sales",
-      "category": "configuration",
       "requires_technical_team": false,
       "reference_solution": "Ask for the customer, item, order date, price list and expected rate. Sales admin checks its start and end dates and corrects only a confirmed date mistake.",
       "relevant_source_ids": [
@@ -198,7 +190,6 @@
       "solvable_by_ai": true,
       "is_clear": true,
       "module": "procurement",
-      "category": "data_issue",
       "requires_technical_team": false,
       "reference_solution": "Return the six unwanted units and record only the accepted 40. Keep the order and its allowed extra amount unchanged.",
       "relevant_source_ids": [
@@ -221,7 +212,6 @@
       "solvable_by_ai": true,
       "is_clear": true,
       "module": "hr_payroll",
-      "category": "how_to",
       "requires_technical_team": false,
       "reference_solution": "Choose the correct year on the employee page and search again for the published payslip.",
       "relevant_source_ids": [
@@ -244,7 +234,6 @@
       "solvable_by_ai": true,
       "is_clear": true,
       "module": "finance",
-      "category": "bug",
       "requires_technical_team": true,
       "reference_solution": "Public: send the PDF fault to technical and turn on Show cancelled for the cash book review; cancelled payments are not paid money. Assigned developer only: restore approved fonts, rebuild report-font-cache, restart cashbook-renderer and compare a small PDF with the screen.",
       "relevant_source_ids": [
@@ -268,7 +257,6 @@
       "solvable_by_ai": true,
       "is_clear": true,
       "module": "inventory",
-      "category": "configuration",
       "requires_technical_team": false,
       "reference_solution": "Select the count's store and date and refresh before starting another count. Map the sheet's Count unit column, preview the existing carton conversion and get the stores supervisor to check the quantity before loading.",
       "relevant_source_ids": [
@@ -292,7 +280,6 @@
       "solvable_by_ai": true,
       "is_clear": true,
       "module": "sales",
-      "category": "configuration",
       "requires_technical_team": false,
       "reference_solution": "Sales admin sets the customer's agreed Document language and turns on Show discount in that customer's print choices. Preview and reprint a sample without cancelling the bill.",
       "relevant_source_ids": [
@@ -316,7 +303,6 @@
       "solvable_by_ai": true,
       "is_clear": true,
       "module": "procurement",
-      "category": "bug",
       "requires_technical_team": true,
       "reference_solution": "Public: send the missing-page fault to technical; update Order email with the buyer's confirmed address and resend once. Assigned developer only: apply HF-9.2.6-052 to po-pdf-renderer, clear affected PO_PDF_CACHE entries and compare all printed lines and totals.",
       "relevant_source_ids": [
@@ -340,7 +326,6 @@
       "solvable_by_ai": true,
       "is_clear": false,
       "module": "hr_payroll",
-      "category": "data_issue",
       "requires_technical_team": false,
       "reference_solution": "Ask for employee, month and approval status of attendance and pay. Refresh approved leave only on an unapproved attendance draft and review with HR; for an approved pay run with a missing payment day, payroll admin enters Pay date and checks a fresh bank preview.",
       "relevant_source_ids": [
@@ -364,7 +349,6 @@
       "solvable_by_ai": false,
       "is_clear": false,
       "module": "other",
-      "category": "other",
       "requires_technical_team": false,
       "reference_solution": "Ask for the topic and attendees and route the training quotation for manual handling. The knowledge base provides no course specification or price.",
       "relevant_source_ids": []
@@ -385,7 +369,6 @@
       "solvable_by_ai": false,
       "is_clear": true,
       "module": "sales",
-      "category": "other",
       "requires_technical_team": false,
       "reference_solution": "Handle this new feature request manually and obtain its requirements. There is no documented implementation to propose.",
       "relevant_source_ids": []
@@ -406,7 +389,6 @@
       "solvable_by_ai": true,
       "is_clear": true,
       "module": "finance",
-      "category": "report",
       "requires_technical_team": false,
       "reference_solution": "No documented answer explains this missing posted bill. Collect the bill reference, statement filters and dated evidence for functional investigation; do not invent a report setting or post another bill.",
       "relevant_source_ids": []
@@ -427,7 +409,6 @@
       "solvable_by_ai": true,
       "is_clear": true,
       "module": "inventory",
-      "category": "data_issue",
       "requires_technical_team": false,
       "reference_solution": "No documented answer explains this shelf and store difference. Gather the dated stock views and movement history for functional support without inventing an adjustment.",
       "relevant_source_ids": []
@@ -448,7 +429,6 @@
       "solvable_by_ai": true,
       "is_clear": true,
       "module": "hr_payroll",
-      "category": "data_issue",
       "requires_technical_team": false,
       "reference_solution": "No documented fix covers this leave cancellation balance. Ask for the leave history and policy and send it to functional support without guessing a balance change.",
       "relevant_source_ids": []
