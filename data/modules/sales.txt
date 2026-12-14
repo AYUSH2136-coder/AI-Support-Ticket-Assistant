@@ -1,0 +1,24 @@
+sales module notes (support team scribbles)
+
+sales flow in one line: sales order -> credit check -> delivery -> invoice -> payment. customer is billed after goods leave the warehouse.
+
+sales order (SO) is created by sales team. when saved system checks customer credit. credit limit is per customer. customer exposure = open invoices not yet paid + open orders. if above the limit then order is blocked and user sees SAL-112 "customer credit limit exceeded" usually when making the delivery. fix: look at Sales > Customer > Credit Info to see the exposure. then either (a) user with Credit Controller role releases the order in Sales > Credit Release or (b) raise the limit after approval. one thing to check before releasing - sometimes customer has paid already but the payment was not allocated to the invoices so exposure looks too high. allocate the receipt and exposure drops by itself. ask the client finance if they received money. setting for the check is SAL.CREDIT_CHECK_MODE (dont change it for a ticket, it is global).
+
+delivery. creating delivery triggers a goods issue from inventory. if stock isnt available you get INV-310, that is an inventory issue, go see inventory notes (reservations / GRN). dont solve it in sales.
+
+invoicing. invoice created after delivery. for Indian clients the invoice needs an IRN from the government e-invoice portal. we call it with an API user and password stored in Admin > Integrations > E-Invoice. error SAL-EINV-401 Unauthorized. what to do:
+1. first ask if the portal password was changed recently. very common. update credentials in Admin > Integrations > E-Invoice (support can do this).
+2. if the credentials are right (client says they log in fine on the portal) then the problem is our token refresh service (einv-token-refresher) which has crashed, sometimes after a certificate rotation. this needs the technical team to check logs, fix the trust store if needed and restart the service. client or support should NOT be given these steps.
+token ttl setting EINV.TOKEN_TTL exists, dont touch.
+
+after invoice, it posts to finance (receivables). customer payments allocated in finance.
+
+returns and credit notes - there, not many tickets, no notes from me.
+
+pricing / discount stuff: price lists are maintained by the client sales admin. tickets like "price not coming right" usually mean price list valid dates are wrong. not much documented, ask functional.
+
+what is NOT support but arrives under sales: new reports or dashboards (profitability, region wise margin etc) - this is a change request, route to CR process. integrations with other systems (web shop, CRM etc) - also CR, new development. customization of invoice print layout - CR also, small ones sometimes done by functional.
+
+versions: 9.1 and 9.2 same behaviour for all above as far as i know. e-invoice only in 9.2 i think (not sure about 9.1, ask).
+
+who fixes what: credit block = functional / credit controller. wrong credentials = support/functional. refresher service = technical.

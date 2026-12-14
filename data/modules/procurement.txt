@@ -1,0 +1,24 @@
+procurement notes - rough, from what we usually see in tickets
+
+procurement = buying. buyer makes a purchase order (PO) to a supplier, PO goes for approval, supplier delivers, we receive goods with a GRN, then supplier invoice gets paid in finance (AP).
+
+PO approval. workflow decides who approves based on the PO amount. the rules are in WF.PO.APPROVAL_MATRIX (amount bands -> approver). PO status shows Pending Approval until approved. common ticket "PO stuck in pending approval for X days". what to do:
+- open the PO, look at Workflow History, it shows who the PO is waiting for
+- if that person left the company or is on leave -> admin sets a delegate in Admin > Workflow > Delegation. usually support can do this
+- if workflow history shows nobody assigned at all -> no approver exists for that amount band, matrix needs a new row (client admin or us, with their ok). we saw this when a client started buying bigger amounts than before
+- if its just slow (approver is there, hasnt clicked) -> not a system issue, tell the client to chase
+delegation is the fix for 70% of them.
+
+GRN - goods receipt. when goods come the store person posts a GRN against the PO. system compares received qty with PO qty. allowed extra is the tolerance, setting PRC.GR.OVER_TOLERANCE_PCT (it is per item category i think, 2% in the one client i remember). if supplier sends more than PO + tolerance then PRC-GR-055 "received quantity exceeds PO quantity beyond tolerance". options: (1) buyer amends the PO qty to match what was really delivered, simplest and what we do mostly (2) raise tolerance for that category - needs approval, dont do it casually (3) send the extra back to supplier. when the GRN finally posts, stock goes up in inventory. so if a client has a delivery failing for no stock and also a GRN failing, fix the GRN first, then the stock error goes away on its own.
+
+3 way match. invoice vs PO vs GRN. mismatch blocks the invoice in AP. mostly a qty or price difference. not much in my notes, functional team handles it.
+
+supplier master: address, bank, payment terms, tax id. a lot of small tickets are just wrong or old supplier data (old address on the PO print etc). support can usually fix master data. bank detail changes should be verified with the client first (fraud risk, we always ask for a written confirmation).
+
+purchase requisitions exist too (before PO). rarely raised as tickets.
+
+things that arrive as procurement tickets but are not support: new approval workflow design (e.g. 3 level approval), supplier portal, e-procurement integration, EDI - these are CRs. also vendor evaluation reports.
+
+who fixes what: delegation, matrix, tolerance, master data = support / functional. nothing in procurement usually needs a developer unless workflow engine itself is broken (haven't seen it).
+
+versions: same in 9.0, 9.1, 9.2 as far as i know.
