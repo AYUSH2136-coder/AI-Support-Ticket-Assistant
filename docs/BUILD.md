@@ -1,6 +1,6 @@
 # Build guide
 
-What your system must output, the commands it must support, and the setup rules.
+What your system must output, the commands it must support, and how to set it up.
 
 ## 1. Output format for each ticket
 
@@ -64,12 +64,14 @@ What each command must do:
 | `evaluate` | Reads a file in the same format as `practice_tickets.json` (a list of `{"input": ..., "gold": ...}` items). Runs your system on every `input`, compares with `gold`, and writes `metrics.json` (see `validation/VALIDATION.md`). **Ignore any extra fields** you don't recognise in `gold`.                      |
 | `view`     | `--role` is one of `client`, `support`, `functional`, `developer`. `--user` and `--assigned-to` are given only for developers. Prints JSON containing **only** what that person may see (see the visibility rule in the main [README](../README.md)). The exact field names in the view are up to you.                                       |
 
-## 4. Setup and environment
+## 4. Setup and tools
 
-- Use **Python 3.10+**. List your dependencies in `requirements.txt` or `pyproject.toml`. A `Dockerfile` is welcome but optional.
-- Your repo's own `README.md` must give the exact setup steps from a fresh clone.
-- Put all settings (model name, API key, and so on) in **environment variables**. List them in a `.env.example` file with comments. **Never commit real keys.**
-- Any LLM provider is fine: OpenAI, Anthropic, Google, Groq, or a local model with Ollama, for example. When we run your code we will use our own key for the **same provider and model** you used, so name them in your report's front-matter.
-- No paid account? A free tier or a local model is perfectly fine.
-- If you use a vector or graph database, it must run locally: embedded (Chroma, LanceDB, FAISS, Kùzu, SQLite, …) or via `docker compose up`. Do not use cloud services that need a sign-up.
-- Frameworks such as LangChain, LlamaIndex, LangGraph or Haystack are allowed. So is plain Python.
+Use whatever tools you like. This is just what we expect to see.
+
+- **Language:** we wrote the commands for Python (3.10 or newer). If you prefer another language, that's fine. Just make the same four commands work, even if it's through a small script, and say how in your README.
+- **README:** write the steps to run your project from a fresh clone, so we can run it too.
+- **Keys and settings:** keep your model name and API key in environment variables and list them in a `.env.example` file. Please don't commit real keys.
+- **Model:** any provider or a local model is fine, for example OpenAI, Anthropic, Google, Groq or Ollama. We'll run your code with our own key for the same model, so mention which one you used.
+- **No paid account?** A free tier or a local model is fine.
+- **Database:** if you use one, it's easiest for us if it runs on your machine (Chroma, LanceDB, FAISS, Kùzu, SQLite, or `docker compose up`), so we don't need to sign up anywhere.
+- **Frameworks:** LangChain, LlamaIndex, LangGraph, Haystack or plain code, your choice. A Dockerfile is nice to have.
