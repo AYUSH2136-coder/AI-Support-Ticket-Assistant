@@ -104,7 +104,7 @@ This is only the **output format**. How you produce each field is your design.
 |                           |                                                                                                                                                                           |
 
 
-### Bonus Points 
+### Good to use:
 
 Using these Techniques and architectures will help your submission rank higher.
 
