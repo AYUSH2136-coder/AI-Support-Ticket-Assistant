@@ -1,27 +1,14 @@
-inventory notes - written by support, rough
+inventory notes, from stores support
 
-inventory = where stock is, how it moves and what its worth. warehouses (WH-01, WH-02 etc, names differ per client), items, receipts, issues, transfers, reservations and valuation.
+Inventory tells us how much stock we have and where it is.
+It records goods arriving, goods leaving and goods moving between stores.
 
-stock movement basics. goods come in with a GRN (comes from procurement when supplier delivers against PO). goods go out with a goods issue, usually from a delivery created from a sales order. transfers between warehouses are also there but rarely a problem. on hand qty vs available qty - available = on hand minus reserved. users look at on hand in the stock screen and think they have stock, but system uses AVAILABLE. this is behind most of INV-310 tickets.
+Receiving flow: buying staff enter a goods receipt, meaning a record of what arrived. Stock only increases after that record is posted, which means confirmed in the system. Sending flow: a sales delivery uses stock from its chosen store. Some stock can be reserved, meaning kept aside for another order, so stock on the shelf is not always free to use.
 
-INV-310 "insufficient stock for item in warehouse". causes in the order i would check:
-- stock reserved by some other sales order, often a cancelled one where the reservation never got released (happens a lot). Inventory > Reservations, release stale ones.
-- GRN not posted yet, goods are physically there but the receipt is still pending. post the GRN. (if the GRN fails itself with PRC-GR-055 then that is a procurement problem, fix that first)
-- wrong warehouse on the delivery
-- only if business says ok, enable negative stock for that warehouse, setting INV.ALLOW_NEGATIVE_STOCK. default is N. client finance head should approve in writing because negative stock messes up valuation. we usually enable only for one warehouse not all.
-stock inquiry screen: Inventory > Inquiry > Stock by Warehouse.
+At month end the stock value run works out what stock is worth and passes the total to finance. Finance should wait for that run before closing the month. Not sure how long every site's run takes; ask functional, our business support person.
 
-valuation. this is a batch job (runs at month end, some clients nightly). it works out the money value of stock and sends it to finance. you can see and manage it in Admin > Batch Jobs. normal run takes 20-40 min depending on client size. if its running for hours and the log says INV-VAL-900 lock wait timeout then it is stuck. 2 reasons seen: (1) some other stock posting job holds a database lock, (2) a known defect in versions 9.2.0 to 9.2.3 where cost layer recalc deadlocks. fix is technical - developer/DBA finds and kills the blocking session, kills the job, clears the VAL_LOCK row, applies hotfix HF-9.2.4-117 if version is 9.2.0-9.2.3, then re runs valuation outside posting hours. client should not try to kill the job themselves. client side we just tell them to avoid posting stock transactions meanwhile. NOT a functional fix, so dont tell client the steps.
-note: a client on 9.2.5 also had it once, hotfix was already in, it was just a concurrent job. so version is not the only reason.
-
-if valuation shows "Queued" its not stuck, just waiting for another batch. tell client to wait.
-
-link with finance: finance cant close the month till valuation is done. trial balance vs stock ledger mismatch is usually this.
-
-link with sales: delivery needs stock. sales orders create reservations.
-
-link with procurement: no GRN = no stock.
-
-not inventory but people raise it here: barcode scanner / printer / handheld problems (hardware or their IT), warehouse layout design, new warehouse setup (consulting).
-
-stock count / physical inventory adjustments - exists, not much in my notes, ask functional team.
+Common calls:
+- Delivery points to the old store: choose the agreed shipping store and check free stock there before trying again.
+- Item is past its use-by date: stores must follow the disposal or return process; support must not make it usable by editing that date.
+- Count page looks empty: select the count's store and count date, then refresh before starting a new count.
+- Stock value screen says Waiting: another run is ahead of it, so wait rather than starting another copy.

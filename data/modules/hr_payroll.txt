@@ -1,23 +1,15 @@
-hr and payroll - support notes (informal)
+people and pay, support notes
 
-hr side: employee master (name, joining date, department, bank account etc). payroll side: salary structures, monthly payroll run, payslips. plus ESS (employee self service) where employees login and see their own payslips and leave.
+HR keeps employee details, leave and job changes.
+Payroll works out monthly pay, prepares the bank file and publishes payslips.
 
-salary structure = list of components (basic, hra, allowances, deductions) that is assigned to an employee with an EFFECTIVE DATE. HR > Employee > Compensation. this is the thing that goes wrong most. payroll run looks for a structure whose effective date is on or before the payroll period start. if the effective date is later (say 15th for someone who joined 1st) the employee gets zero net pay for that month. also if no structure assigned at all, zero. ticket looks like "salary showing zero for new joiners". fix: correct the effective date / assign structure, then re run payroll for that single employee only, Payroll > Run > Single Employee. dont re run for everyone, it is slow and can change other peoples numbers.
+For a new employee, HR enters the joining date and assigns their pay plan with a start date. The monthly run reads those details. If a new joiner's pay is zero, check that the plan starts early enough for the pay month. Ask HR before changing agreed dates.
 
-another zero salary cause: joining date after the payroll cut-off. payroll cut-off is a date per client (for example 20th). if someone joins after that date they are simply not in this months run. not a bug. they get paid next month (days worked) or via a supplementary run depending on company policy, we ask the HR head. note it on the employee record.
+Monthly flow is run, review, approve, bank file, then publish payslips. Employees sign into their own page to see the published slips. Finance receives the wage totals after approval. Functional means the support person who knows the HR process; ask them if the pay rules are unclear.
 
-PROPRATE: PAY.PRORATE_FIRST_MONTH setting controls whether the first month is prorated. (i think default is yes but check the client). dont change for a ticket without HR head ok.
+Common calls:
+- First month pays a full month instead of days worked: check the site's first-month pay choice and get HR head approval before changing it; not sure what every site's default is.
+- Published slip is for the right month but employee cannot find it: choose the right year in the employee page, then search again.
+- Bank file has no payment day: payroll admin enters Pay date on the approved run and makes a fresh preview; check it before sending to the bank.
 
-after payroll run: review, approve, bank file generated, payslips published. if bank details change AFTER approval the bank file still has the old account. fix: re run for that one employee so new account is used and generate bank file again. we had salary go to old accounts like this. always ask HR to update bank details BEFORE the run is approved.
-
-ESS / access. employee cannot see the payslips menu. error code sometimes SEC-403. cause nearly always: ESS_EMPLOYEE role not assigned. Admin > Security > Users, check the roles of that user. assign ESS_EMPLOYEE. IMPORTANT user must log out and log in again, role changes only apply at next login (people say "still not working" and its just this). support can do this, no developer.
-
-leave module: exists, leave balances, approvals similar to procurement workflow. not many tickets, no notes.
-
-statutory stuff (PF, ESI, TDS, professional tax): rules change every year. updates come as product patches. if a client says "PF calculation wrong after the new rule" then it is a product update, technical/product team, do not guess the fix. no notes on this because every case was different.
-
-link to finance: payroll costs post to GL. link to other modules: basically none.
-
-not support: training for new HR staff (send to account manager), new payslip layout (CR), new salary components or policy design (consulting), data load of old employees from previous system (project).
-
-who fixes what: effective dates, structures, re runs = functional. roles = support. statutory patches = technical.
+Don't guess company policy from another client's ticket.

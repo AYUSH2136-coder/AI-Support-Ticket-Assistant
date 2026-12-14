@@ -1,26 +1,15 @@
-finance module notes (from support team, not official doc)
+finance notes, support desk
 
-finance is basically AP, GL and the month end close. everything else (sales, purchase, inventory, payroll) ends up posting here so if finance numbers look wrong the cause is often in another module, check there first.
+Finance keeps track of money coming in and going out.
+It also checks the totals before a month is closed. Bills from buying and wages from payroll end up here.
 
-AP - vendor invoices. user enters invoice, system checks posting date and picks the fiscal period from the date. if period is not open it throws FIN-AP-217 "period closed for company code". this is the most common finance ticket by far. period status is in Finance > Setup > Fiscal Periods. statuses i remember: Open, Open for AP, Closed, Locked. Closed can be reopened by finance people, Locked only by the Finance Controller role (clerks cant do it even if they ask nicely). if client just wants the invoice in the current month then change posting date and repost, no need to touch the period. there is also a setting AP.ALLOW_BACKDATED_POSTING, if it is N then anything dated before the current period start is blocked EVEN IF the period is open. people forget this one. controller usually approves a one time change and we switch it back after, always ask for approval in mail first.
+Supplier bill flow: enter the bill, check the date, approve it, then pay it. A bill dated in a closed month needs the finance controller to approve reopening that month, or an agreed date in an open month. Never change dates just to get past a message.
 
-after posting, invoice goes to payment run. payment run stuff is rarely a ticket, clients mostly manage it themselves. matching of invoice with PO and GRN is 3 way matching, if qty doesnt match user gets blocked, goes to procurement side (see procurement notes).
+Money received from customers has to be matched to their unpaid bills. Month end comes after stock values are ready; check the totals before closing the month. Ask functional if the totals still differ. Functional means the support person who knows the business process.
 
-GL - general ledger. sub ledgers (AP, AR, inventory) post into GL automatically. trial balance = Finance > Periodic > Trial Balance. it must match the sub ledgers. when it doesnt, 9 out of 10 times it is either an invoice that is parked and not posted, or the inventory valuation job didnt finish. do NOT just post a manual journal to fix the difference, we had a client do that and it made it worse.
+Problems we keep seeing:
+- Cash book misses cancelled payments: turn on Show cancelled if the user wants to review them; they do not count as paid money.
+- Payment draft cannot continue without a date: enter the planned payment date, then ask the payment approver to review it.
+- Need balances moved into a new year: arrange a session with the functional team lead and finance head; these notes have no steps for that job.
 
-month end close, order that works:
-1. inventory valuation must be finished, wait for it
-2. accrual reversal (Finance > Periodic > Accrual Reversal)
-3. trial balance, clear mismatches, suspense accounts
-4. set period to Closed in Fiscal Periods
-if valuation is stuck (running for hours) then the close cannot happen and it becomes a technical ticket, developer has to look. see inventory notes, INV-VAL-900.
-
-sales invoices come into AR and post here too. the e-invoice (IRN) part is in sales not finance, dont confuse.
-
-fiscal year end is a bigger thing, opening balances carry forward, we do this with the client finance head on a call, not a normal ticket. i dont have notes for it. if a ticket mentions year end carry forward send to functional team lead.
-
-tickets that are NOT really finance but come here: users asking for custom reports, new account structures, chart of accounts changes (these are CR / consulting), tax rule changes (GST changes need a product update). also "training for new accountants" comes up, send to account manager.
-
-who fixes what, rough: period / posting date / backdating stuff = functional. controller role needed for locked periods. stuck batch or db lock = technical/developer. trial balance mismatch = functional first, if valuation is the reason then check inventory.
-
-old version note: 9.0 didnt have Open for AP status i think, only open and closed. most clients are on 9.1 or 9.2 now.
+Not sure about older screens. Get the bill number and a screenshot before changing anything.

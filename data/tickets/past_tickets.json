@@ -1,1465 +1,1303 @@
 [
   {
     "ticket_id": "T-10001",
-    "created_at": "2026-09-02T10:14:00Z",
-    "client_id": "C-003",
-    "priority": "P2",
-    "subject": "Cannot post invoice",
-    "description": "While posting vendor invoice VI-2291 dated 28-Aug we get FIN-AP-217 period closed. Need urgent posting.",
+    "created_at": "2026-09-01T09:00:00Z",
+    "client_id": "C-001",
+    "priority": "P3",
+    "subject": "Bill cannot post",
+    "description": "Old month bill refuses to post. FIN-AP-217 on screen.",
     "attachments_text": null,
-    "root_cause": "August AP period was closed by the controller on 31-Aug. The invoice was backdated.",
-    "solution": "FIN-AP-217 means the posting date of the invoice falls in a fiscal period that is Closed or Locked. Check the period status in Finance > Setup > Fiscal Periods. If the invoice really belongs to that month, the Finance Controller reopens the period as Open for AP, the invoice is posted, and the period is closed again. A Locked period can only be reopened by the Finance Controller role. If the period should stay closed, change the posting date to the current open period and post again.",
+    "root_cause": "The bill date was in a closed month.",
+    "solution": "The bill belonged to a closed month. The finance controller can approve reopening it, or agree a date in an open month. Post once and close the old month again if it was reopened.",
     "resolved_by_role": "functional",
-    "time_to_resolve_hours": 3.5,
+    "time_to_resolve_hours": 2,
     "error_codes": [
       "FIN-AP-217"
     ],
-    "config_keys": [
-      "GL.PERIOD.STATUS",
-      "AP.ALLOW_BACKDATED_POSTING"
-    ],
+    "config_keys": [],
     "resolution_steps": [
-      "Check the posting date on the invoice header.",
-      "Open Finance > Setup > Fiscal Periods and find the company code and the period.",
-      "Ask the Finance Controller to set the period to Open for AP. A Locked period can only be reopened by the Finance Controller role.",
-      "Post the invoice, then close the period again.",
-      "If the period must stay closed, change the posting date to the current open period instead."
+      "Check the bill date",
+      "Get controller approval",
+      "Post once and check the month"
     ],
     "module": "finance"
   },
   {
     "ticket_id": "T-10002",
-    "created_at": "2026-09-03T06:40:00Z",
-    "client_id": "C-011",
-    "priority": "P1",
-    "subject": "Valuation running since morning",
-    "description": "Month end inventory valuation job running for 6 hrs, log shows INV-VAL-900 lock wait timeout. Finance cannot close.",
-    "attachments_text": "[log] 2026-09-03 01:12 INV-VAL-900 lock wait timeout exceeded; table COST_LAYER",
-    "root_cause": "Deadlock defect in 9.2.2 cost-layer recalculation.",
-    "solution": "The valuation job hung because of a database lock (INV-VAL-900 lock wait timeout), caused by a known deadlock defect in the cost-layer recalculation in versions 9.2.0 to 9.2.3. This needs the technical team. The DBA finds and stops the blocking session, the job is killed in Admin > Batch Jobs, the VAL_LOCK row is cleared, hotfix HF-9.2.4-117 is applied, and valuation is re-run outside posting hours. The client only needs to avoid stock postings meanwhile.",
+    "created_at": "2026-09-02T09:00:00Z",
+    "client_id": "C-002",
+    "priority": "P2",
+    "subject": "Stock value run stopped",
+    "description": "Stock value run has done nothing for six hours. INV-VAL-900 in its log.",
+    "attachments_text": null,
+    "root_cause": "The stock value run was blocked by another database task.",
+    "solution": "The stock value run was blocked. Assigned developer only: stop the blocking task, clear VAL_LOCK and restart valuation-worker outside stock posting hours. Ask stores to pause stock entries while the technical team checks the result.",
     "resolved_by_role": "developer",
-    "time_to_resolve_hours": 9.0,
+    "time_to_resolve_hours": 6,
     "error_codes": [
       "INV-VAL-900"
     ],
-    "config_keys": [
-      "JOB.VALUATION.TIMEOUT_MIN"
-    ],
+    "config_keys": [],
     "resolution_steps": [
-      "DBA finds the blocking database session and stops it.",
-      "Kill the valuation job in Admin > Batch Jobs and clear the VAL_LOCK row.",
-      "If the version is 9.2.0 to 9.2.3, apply hotfix HF-9.2.4-117.",
-      "Re-run valuation outside posting hours."
+      "Find the blocking task",
+      "Clear VAL_LOCK and restart valuation-worker",
+      "Check the stock total with finance"
     ],
     "module": "inventory"
   },
   {
     "ticket_id": "T-10003",
-    "created_at": "2026-09-05T09:00:00Z",
-    "client_id": "C-007",
+    "created_at": "2026-09-03T09:00:00Z",
+    "client_id": "C-003",
     "priority": "P3",
-    "subject": "system not working",
-    "description": "sales screen giving error pls fix asap",
+    "subject": "not working",
+    "description": "SAL-112 again pls sort",
     "attachments_text": null,
-    "root_cause": "Customer credit exposure was above the limit.",
-    "solution": "The original ticket was too vague. After asking, the problem was delivery creation failing with SAL-112, customer credit limit exceeded. Check the customer's exposure in Sales > Customer > Credit Info. A user with the Credit Controller role can release the order in Sales > Credit Release, or the credit limit can be raised after approval.",
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 26.0,
+    "root_cause": "The customer owed more than their credit limit.",
+    "solution": "after asking, the delivery was blocked because the customer owed too much. Support checks the unpaid amount and asks the credit controller to approve release. Do not raise the limit without approval.",
+    "resolved_by_role": "functional",
+    "time_to_resolve_hours": 2,
     "error_codes": [
       "SAL-112"
     ],
-    "config_keys": [
-      "SAL.CREDIT_CHECK_MODE"
-    ],
+    "config_keys": [],
     "resolution_steps": [
-      "Ask the client for the exact error and document number (the original description was too vague).",
-      "Check the customer's exposure in Sales > Customer > Credit Info.",
-      "A user with the Credit Controller role releases the order in Sales > Credit Release, or the credit limit is raised after approval."
+      "Ask for the customer and order",
+      "Check the unpaid amount",
+      "Get credit controller approval"
     ],
-    "module": "other"
+    "module": "finance"
   },
   {
     "ticket_id": "T-10004",
-    "created_at": "2026-09-08T11:25:00Z",
-    "client_id": "C-003",
+    "created_at": "2026-09-04T09:00:00Z",
+    "client_id": "C-004",
     "priority": "P2",
-    "subject": "E-invoice 401",
-    "description": "IRN generation failing since yesterday with SAL-EINV-401 Unauthorized. Credentials verified with GST portal - they work on portal.",
+    "subject": "Invoice number missing",
+    "description": "Government number fails with SAL-EINV-401. Saved login was checked and works; token service shows stopped.",
     "attachments_text": null,
-    "root_cause": "The token refresher service crashed after the cert rotation, so tokens expired.",
-    "solution": "SAL-EINV-401 Unauthorized, although the credentials work on the GST portal. First check the API user and password in Admin > Integrations > E-Invoice (functional or support can do this). If they are right, the token refresh service einv-token-refresher has stopped, here after a certificate rotation. The technical team updates the trust store and restarts the service. This part is not for the client or support to attempt.",
+    "root_cause": "The invoice login service had stopped.",
+    "solution": "The saved login was correct but the service had stopped. Assigned developer only: check einv-token-refresher, repair its trust store and restart it. Support retries one failed bill after the technical team confirms it is ready.",
     "resolved_by_role": "developer",
-    "time_to_resolve_hours": 5.0,
+    "time_to_resolve_hours": 6,
     "error_codes": [
       "SAL-EINV-401"
     ],
-    "config_keys": [
-      "EINV.API_USER",
-      "EINV.TOKEN_TTL"
-    ],
+    "config_keys": [],
     "resolution_steps": [
-      "Functional: check that the API user and password in Admin > Integrations > E-Invoice are current.",
-      "If the credentials are valid, technical team: check the einv-token-refresher service logs.",
-      "Update the trust store after a certificate rotation if needed.",
-      "Restart the einv-token-refresher service."
+      "Check einv-token-refresher",
+      "Repair the trust store and restart",
+      "Test one failed bill"
     ],
     "module": null
   },
   {
     "ticket_id": "T-10005",
-    "created_at": "2026-09-10T08:05:00Z",
-    "client_id": "C-019",
+    "created_at": "2026-09-05T09:00:00Z",
+    "client_id": "C-005",
     "priority": "P3",
-    "subject": "PO not approved for 5 days",
-    "description": "PO-5521 for 4.2L stuck in pending approval. Approver Ramesh left company last month.",
+    "subject": "please check",
+    "description": "buying page stuck since yesterday pls help",
     "attachments_text": null,
-    "root_cause": "The approver in the workflow had left. No delegate was set.",
-    "solution": "The PO is waiting for an approver who has left the company. Open the PO and read the Workflow History to see who it waits for. An admin then sets a delegate in Admin > Workflow > Delegation and the PO moves on. If the history shows nobody at all, the amount band has no approver and WF.PO.APPROVAL_MATRIX needs a new row.",
+    "root_cause": "The named approver had left the company.",
+    "solution": "after asking, the purchase order was waiting for someone who had left. Support checks the approval history and an admin assigns an approved replacement. Ask the buyer to check that the new person receives it.",
     "resolved_by_role": "support",
-    "time_to_resolve_hours": 2.0,
+    "time_to_resolve_hours": 2,
     "error_codes": [],
-    "config_keys": [
-      "WF.PO.APPROVAL_MATRIX"
-    ],
+    "config_keys": [],
     "resolution_steps": [
-      "Open the PO and check Workflow History to see who it is waiting for.",
-      "If the approver has left or is on leave, an admin sets a delegate in Admin > Workflow > Delegation.",
-      "If no approver exists for the amount band, update WF.PO.APPROVAL_MATRIX."
+      "Ask for the order",
+      "Check whose turn it is",
+      "Admin assigns a replacement"
     ],
     "module": "procurement"
   },
   {
     "ticket_id": "T-10006",
-    "created_at": "2026-09-12T13:30:00Z",
-    "client_id": "C-011",
-    "priority": "P2",
-    "subject": "Delivery blocked INV-310",
-    "description": "Delivery for SO-9120 item FG-220 WH-02 error INV-310 insufficient stock, but stock inquiry shows 500 qty.",
+    "created_at": "2026-09-06T09:00:00Z",
+    "client_id": "C-006",
+    "priority": "P3",
+    "subject": "Stock seems there",
+    "description": "Delivery says INV-310 but 40 pieces are on the shelf. A cancelled order still holds all 40.",
     "attachments_text": null,
-    "root_cause": "450 qty was reserved by a cancelled sales order. The reservation was never released.",
-    "solution": "INV-310 appears when the available quantity is too low, and available quantity is on hand minus reserved. Here 450 of 500 units were reserved by a cancelled sales order whose reservation was never released. Release stale reservations in Inventory > Reservations and post any pending GRNs, then the delivery posts. Enabling negative stock (INV.ALLOW_NEGATIVE_STOCK) is a last resort and needs business approval.",
-    "resolved_by_role": "functional",
-    "time_to_resolve_hours": 4.0,
+    "root_cause": "A cancelled order kept its stock reservation.",
+    "solution": "The cancelled order still held the stock aside. Support confirms the cancellation and releases its reservation in Inventory > Reservations. Check the free quantity before trying the delivery once.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
     "error_codes": [
       "INV-310"
     ],
-    "config_keys": [
-      "INV.ALLOW_NEGATIVE_STOCK"
-    ],
+    "config_keys": [],
     "resolution_steps": [
-      "Check stock in Inventory > Inquiry > Stock by Warehouse. Available stock is on hand minus reserved.",
-      "Post any pending GRNs for the item.",
-      "Release stale reservations in Inventory > Reservations (here 450 units were held by a cancelled sales order).",
-      "Only if the business approves, enable negative stock for that warehouse."
+      "Confirm the order is cancelled",
+      "Release its stock reservation",
+      "Check free stock and retry"
     ],
     "module": "inventory"
   },
   {
     "ticket_id": "T-10007",
-    "created_at": "2026-09-15T07:10:00Z",
-    "client_id": "C-002",
-    "priority": "P2",
-    "subject": "New joiners salary zero",
-    "description": "3 employees joined 1-Sep, payroll for Sep shows net pay 0 for all of them.",
-    "attachments_text": null,
-    "root_cause": "Salary structure effective date was set to 15-Sep instead of 1-Sep.",
-    "solution": "Net pay was zero because the salary structure effective date (15 Sep) was later than the payroll period start (1 Sep). Open HR > Employee > Compensation, set the effective date on or before the period start, then re-run payroll for those employees only using Payroll > Run > Single Employee. Do not re-run payroll for everyone.",
-    "resolved_by_role": "functional",
-    "time_to_resolve_hours": 3.0,
-    "error_codes": [],
-    "config_keys": [
-      "PAY.PRORATE_FIRST_MONTH"
-    ],
-    "resolution_steps": [
-      "Open HR > Employee > Compensation for each employee.",
-      "Set the salary structure effective date on or before the payroll period start.",
-      "Re-run payroll for those employees only (Payroll > Run > Single Employee)."
-    ],
-    "module": "other"
-  },
-  {
-    "ticket_id": "T-10008",
-    "created_at": "2026-09-18T10:00:00Z",
+    "created_at": "2026-09-07T09:00:00Z",
     "client_id": "C-007",
-    "priority": "P4",
-    "subject": "Need new custom report",
-    "description": "We want a new report showing region-wise margin with drilldown to invoice and a chart. Please develop.",
+    "priority": "P3",
+    "subject": "pay wrong",
+    "description": "pay is not right please check today",
     "attachments_text": null,
-    "root_cause": "Change request, not a defect.",
-    "solution": "This is a request for a new report with drilldown and a chart, so it is a change request and not a defect. It cannot be solved from support. Route it to the change request (CR) process so it can be estimated and quoted.",
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 1.0,
+    "root_cause": "The employee's pay plan started after the pay month began.",
+    "solution": "after asking, the new employee had zero pay because the pay plan started too late. HR checks and corrects the agreed start date. Payroll reruns only that employee and reviews the result.",
+    "resolved_by_role": "functional",
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
     "resolution_steps": [
-      "Confirm that it is a new requirement and not a defect.",
-      "Route it to the change request (CR) process for estimation."
+      "Ask for employee and month",
+      "HR checks the pay plan date",
+      "Rerun only that employee"
+    ],
+    "module": "sales"
+  },
+  {
+    "ticket_id": "T-10008",
+    "created_at": "2026-09-08T09:00:00Z",
+    "client_id": "C-008",
+    "priority": "P3",
+    "subject": "New dashboard",
+    "description": "Please build a new screen showing profit by region and salesperson.",
+    "attachments_text": null,
+    "root_cause": "The client wanted a new dashboard.",
+    "solution": "This was a new dashboard request. Support sent it to the project team for scope and a quote. There was no broken screen to repair.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
+    "error_codes": [],
+    "config_keys": [],
+    "resolution_steps": [
+      "Record the requested dashboard",
+      "Send to the project team"
     ],
     "module": null
   },
   {
     "ticket_id": "T-10009",
-    "created_at": "2026-09-20T05:45:00Z",
-    "client_id": "C-019",
+    "created_at": "2026-09-09T09:00:00Z",
+    "client_id": "C-009",
     "priority": "P3",
-    "subject": "GRN error",
-    "description": "GRN for PO-6610 giving PRC-GR-055. Vendor sent 105 units against 100 ordered.",
+    "subject": "Too many received",
+    "description": "PRC-GR-055 when receiving 108 against an order for 100. Buyer confirms all 108 should be accepted.",
     "attachments_text": null,
-    "root_cause": "Over-delivery beyond the 2% tolerance.",
-    "solution": "PRC-GR-055 means the received quantity (105) is above the PO quantity (100) plus the allowed tolerance (2%). The simplest fix is for the buyer to amend the PO quantity to what was really delivered. The alternative is to raise PRC.GR.OVER_TOLERANCE_PCT for that item category, which needs approval and should not be done casually.",
+    "root_cause": "The accepted quantity was above the order's allowed extra amount.",
+    "solution": "The buyer wanted to keep more goods than the order allowed. The buyer amends the order quantity with approval. Stores then records the accepted delivery once.",
     "resolved_by_role": "functional",
-    "time_to_resolve_hours": 2.5,
+    "time_to_resolve_hours": 2,
     "error_codes": [
       "PRC-GR-055"
     ],
-    "config_keys": [
-      "PRC.GR.OVER_TOLERANCE_PCT"
-    ],
+    "config_keys": [],
     "resolution_steps": [
-      "Compare the GRN quantity with the PO open quantity.",
-      "The buyer amends the PO quantity to match what was really delivered.",
-      "Alternatively raise PRC.GR.OVER_TOLERANCE_PCT for the item category, which needs approval."
+      "Confirm the accepted quantity",
+      "Buyer amends the order with approval",
+      "Post the receipt once"
     ],
     "module": "procurement"
   },
   {
     "ticket_id": "T-10010",
-    "created_at": "2026-09-22T12:00:00Z",
-    "client_id": "C-002",
+    "created_at": "2026-09-10T09:00:00Z",
+    "client_id": "C-010",
     "priority": "P3",
-    "subject": "payslip menu missing",
-    "description": "New employee Priya can not see payslip option in ESS after login.",
+    "subject": "cant open",
+    "description": "SEC-403 on my page pls fix",
     "attachments_text": null,
-    "root_cause": "ESS_EMPLOYEE role was not assigned.",
-    "solution": "The user cannot see the payslips menu because the ESS_EMPLOYEE role is not assigned. In Admin > Security > Users, add the role ESS_EMPLOYEE. Role changes only apply at the next login, so the user must log out and log in again. Support can do this, no developer is needed.",
+    "root_cause": "The employee login lacked payslip access.",
+    "solution": "after asking, the missing page was the employee's payslip menu. Support adds approved employee payslip access to that login. The employee signs out and back in before checking again.",
     "resolved_by_role": "support",
-    "time_to_resolve_hours": 0.5,
+    "time_to_resolve_hours": 2,
     "error_codes": [
       "SEC-403"
     ],
     "config_keys": [],
     "resolution_steps": [
-      "Open Admin > Security > Users and check the user's roles.",
-      "Assign the ESS_EMPLOYEE role.",
-      "Ask the user to log out and log in again, because role changes apply at the next login."
+      "Ask which login and page",
+      "Add approved payslip access",
+      "Sign in again"
     ],
     "module": "hr_payroll"
   },
   {
     "ticket_id": "T-10011",
-    "created_at": "2026-09-23T09:10:00Z",
-    "client_id": "C-014",
-    "priority": "P2",
-    "subject": "Invoice posting blocked",
-    "description": "Posting vendor invoice VI-3120 dated 15-Sep today (23-Sep). No period closed message, but it says backdated posting not allowed.",
+    "created_at": "2026-09-11T09:00:00Z",
+    "client_id": "C-011",
+    "priority": "P3",
+    "subject": "entry blocked",
+    "description": "FIN-DATE-012 cant put it through",
     "attachments_text": null,
-    "root_cause": "Backdated posting was switched off (AP.ALLOW_BACKDATED_POSTING = N), so any date before the current period start is blocked.",
-    "solution": "The period is open but the invoice is dated before the current period start, and AP.ALLOW_BACKDATED_POSTING is set to N, which blocks backdated postings even in an open period. Either change the posting date to the current period, or, with the Finance Controller's approval, switch the setting to Y for one time, post the invoice, and switch it back to N.",
+    "root_cause": "Older bill dates were disabled for this site.",
+    "solution": "after asking, the supplier bill was blocked even though the month was open because older dates were disabled. The finance controller agrees either a current date or a one-time exception. Support restores the old-date restriction after the approved bill is posted.",
     "resolved_by_role": "functional",
-    "time_to_resolve_hours": 2.0,
-    "error_codes": [],
-    "config_keys": [
-      "AP.ALLOW_BACKDATED_POSTING"
+    "time_to_resolve_hours": 2,
+    "error_codes": [
+      "FIN-DATE-012"
     ],
+    "config_keys": [],
     "resolution_steps": [
-      "Check AP.ALLOW_BACKDATED_POSTING. If it is N, anything dated before the current period start is blocked even when the period is open.",
-      "With the Finance Controller's approval, switch it to Y for one time.",
-      "Post the invoice, then switch it back to N.",
-      "Or change the posting date to the current period."
+      "Ask for bill and date",
+      "Get the controller's decision",
+      "Restore the restriction after posting"
     ],
     "module": "sales"
   },
   {
     "ticket_id": "T-10012",
-    "created_at": "2026-09-23T11:30:00Z",
-    "client_id": "C-011",
-    "priority": "P1",
-    "subject": "Stock ledger and trial balance different",
-    "description": "Sep month end. Trial balance and stock ledger differ by 2.4L. Valuation job shows Queued, not stuck.",
+    "created_at": "2026-09-12T09:00:00Z",
+    "client_id": "C-012",
+    "priority": "P3",
+    "subject": "totals look off",
+    "description": "report is wrong pls check",
     "attachments_text": null,
-    "root_cause": "The valuation job was still queued behind another batch. Its postings had not reached the ledger yet.",
-    "solution": "The trial balance and stock ledger differed because the valuation job was still queued behind another batch, so its entries had not reached the ledger yet. A job showing Queued in Admin > Batch Jobs is waiting, not stuck. Wait for it to finish, then re-run the trial balance (Finance > Periodic > Trial Balance). The difference became zero.",
-    "resolved_by_role": "functional",
-    "time_to_resolve_hours": 3.0,
+    "root_cause": "The stock value run had not started yet.",
+    "solution": "after asking, the finance total was missing stock values because their run was queued behind another job. Support waits for that run to finish and refreshes the finance report. No balancing entry is needed.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
     "resolution_steps": [
-      "Check the valuation job status in Admin > Batch Jobs. Queued means it is waiting, not stuck.",
-      "Wait for the job to complete.",
-      "Re-run the trial balance (Finance > Periodic > Trial Balance) and confirm the difference is zero."
+      "Ask which report and month",
+      "Check the stock run",
+      "Refresh after it finishes"
     ],
     "module": null
   },
   {
     "ticket_id": "T-10013",
-    "created_at": "2026-09-24T08:20:00Z",
-    "client_id": "C-003",
-    "priority": "P4",
-    "subject": "Month end steps",
-    "description": "New accountant asking in which order to do accrual reversal, trial balance and closing the period.",
+    "created_at": "2026-09-13T09:00:00Z",
+    "client_id": "C-013",
+    "priority": "P3",
+    "subject": "Closing the month",
+    "description": "What order should we follow for normal month close?",
     "attachments_text": null,
-    "root_cause": "How-to question.",
-    "solution": "Month-end order: first make sure the inventory valuation run has finished, then run Finance > Periodic > Accrual Reversal, then run the Trial Balance and clear mismatches and suspense accounts, and only then set the period to Closed in Finance > Setup > Fiscal Periods. If valuation is stuck the close cannot proceed and the technical team must look at it.",
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 0.5,
+    "root_cause": "The accountant needed the monthly closing order.",
+    "solution": "Month close starts after the stock value run finishes. Finance reverses last month's estimated costs, checks the trial balance of account totals, clears differences and then closes the month. Ask functional if a difference remains.",
+    "resolved_by_role": "functional",
+    "time_to_resolve_hours": 2,
     "error_codes": [],
-    "config_keys": [
-      "GL.PERIOD.STATUS"
-    ],
+    "config_keys": [],
     "resolution_steps": [
-      "Finish the inventory valuation run first.",
-      "Run Finance > Periodic > Accrual Reversal.",
-      "Run Finance > Periodic > Trial Balance and clear mismatches and suspense accounts.",
-      "Set the period to Closed in Finance > Setup > Fiscal Periods."
+      "Wait for stock values",
+      "Reverse estimates and check totals",
+      "Clear differences before closing"
     ],
     "module": "finance"
   },
   {
     "ticket_id": "T-10014",
-    "created_at": "2026-09-24T10:45:00Z",
-    "client_id": "C-019",
+    "created_at": "2026-09-14T09:00:00Z",
+    "client_id": "C-014",
     "priority": "P3",
-    "subject": "Allow negative stock",
-    "description": "We want to issue goods from WH-03 even when receipts are posted late. Can negative stock be switched on?",
+    "subject": "need stock help",
+    "description": "goods issue not going can you check",
     "attachments_text": null,
-    "root_cause": "Warehouse had INV.ALLOW_NEGATIVE_STOCK = N. This is a business decision, not a defect.",
-    "solution": "Negative stock is controlled per warehouse by INV.ALLOW_NEGATIVE_STOCK, default N. It is a business decision, because negative stock distorts valuation. Explain the risk, get written approval from the client finance head, and enable it only for the warehouse that needs it (WH-03 here), not for all warehouses.",
+    "root_cause": "The site wanted to issue goods before recording their arrival.",
+    "solution": "after asking, stores wanted to allow stock below zero while receipts were late. The finance head must approve this risk in writing. Support changes the choice only for the agreed store and asks stores to catch up the receipts.",
     "resolved_by_role": "functional",
-    "time_to_resolve_hours": 1.5,
+    "time_to_resolve_hours": 2,
     "error_codes": [],
-    "config_keys": [
-      "INV.ALLOW_NEGATIVE_STOCK"
-    ],
+    "config_keys": [],
     "resolution_steps": [
-      "Explain the risk: negative stock distorts valuation.",
-      "Get written approval from the client finance head.",
-      "Enable INV.ALLOW_NEGATIVE_STOCK for that warehouse only, not for all warehouses."
+      "Ask what stores needs",
+      "Get finance head approval",
+      "Change only the agreed store"
     ],
     "module": "inventory"
   },
   {
     "ticket_id": "T-10015",
-    "created_at": "2026-09-25T06:30:00Z",
-    "client_id": "C-011",
-    "priority": "P1",
-    "subject": "Valuation hangs again",
-    "description": "Valuation running 5 hours. Log shows INV-VAL-900 lock wait timeout. We are on 9.2.5 so the hotfix should already be in.",
-    "attachments_text": "[log] 2026-09-25 01:05 INV-VAL-900 lock wait timeout exceeded; table COST_LAYER",
-    "root_cause": "Hotfix was present. A concurrent stock posting job held a lock for the whole run.",
-    "solution": "Valuation hung again with INV-VAL-900 even though the hotfix was installed (version 9.2.5). The cause was a concurrent stock posting job that held a database lock during the run. This needs the technical team: the DBA stops the blocking session and valuation is re-run. The posting job should be moved outside valuation hours so it does not repeat.",
+    "created_at": "2026-09-15T09:00:00Z",
+    "client_id": "C-015",
+    "priority": "P2",
+    "subject": "Value run blocked again",
+    "description": "INV-VAL-900 after five hours; the earlier repair is already installed. Another stock job is still running.",
+    "attachments_text": null,
+    "root_cause": "A stock posting task held up the value run.",
+    "solution": "A stock job was blocking the value run despite the earlier repair. Assigned developer only: stop the blocker in stock-post-worker and rerun valuation-worker. Move the stock job outside value-run hours and check the totals with finance.",
     "resolved_by_role": "developer",
-    "time_to_resolve_hours": 6.0,
+    "time_to_resolve_hours": 6,
     "error_codes": [
       "INV-VAL-900"
     ],
-    "config_keys": [
-      "JOB.VALUATION.TIMEOUT_MIN"
-    ],
+    "config_keys": [],
     "resolution_steps": [
-      "DBA finds and stops the blocking database session.",
-      "Re-run the valuation job.",
-      "Move the concurrent stock posting job outside valuation hours. The hotfix was already installed, so the version was not the cause."
+      "Check stock-post-worker for the blocker",
+      "Rerun valuation-worker",
+      "Separate the two job times"
     ],
-    "module": "hr_payroll"
+    "module": "sales"
   },
   {
     "ticket_id": "T-10016",
-    "created_at": "2026-09-25T09:15:00Z",
-    "client_id": "C-007",
-    "priority": "P2",
-    "subject": "Order blocked credit",
-    "description": "SO-9300 blocked with SAL-112 but customer CU-118 paid last week. We shipped nothing yet.",
+    "created_at": "2026-09-16T09:00:00Z",
+    "client_id": "C-016",
+    "priority": "P3",
+    "subject": "cant send",
+    "description": "customer waiting cannot send goods help",
     "attachments_text": null,
-    "root_cause": "The customer's payment was received but not allocated to its invoices, so the exposure still looked high.",
-    "solution": "The order was blocked with SAL-112 because the customer's exposure still looked high, although the customer had paid. The payment had been received but not allocated to the invoices. Allocate the receipt to the open invoices, which lowers the exposure below the limit, then release the order in Sales > Credit Release if it is still blocked.",
+    "root_cause": "The customer's payment had not been matched to their bills.",
+    "solution": "after asking, the delivery credit check still counted a bill the customer had paid. Finance matches the received payment to that bill. Sales then retries the blocked delivery after the owed amount drops.",
     "resolved_by_role": "functional",
-    "time_to_resolve_hours": 2.5,
-    "error_codes": [
-      "SAL-112"
-    ],
+    "time_to_resolve_hours": 2,
+    "error_codes": [],
     "config_keys": [],
     "resolution_steps": [
-      "Check the customer's exposure in Sales > Customer > Credit Info.",
-      "Ask finance whether the customer's payment was received but not allocated to the invoices.",
-      "Allocate the receipt to the open invoices. The exposure drops.",
-      "Release the order in Sales > Credit Release if it is still blocked."
+      "Ask for customer and payment",
+      "Finance matches payment to the bill",
+      "Retry after checking what is owed"
     ],
     "module": null
   },
   {
     "ticket_id": "T-10017",
-    "created_at": "2026-09-26T07:50:00Z",
-    "client_id": "C-021",
-    "priority": "P2",
-    "subject": "IRN not generating",
-    "description": "SAL-EINV-401 from today morning. Our finance team changed the GST portal password yesterday.",
+    "created_at": "2026-09-17T09:00:00Z",
+    "client_id": "C-017",
+    "priority": "P3",
+    "subject": "urgent invoice",
+    "description": "SAL-EINV-401 since morning need help",
     "attachments_text": null,
-    "root_cause": "The API password stored in the e-invoice settings was out of date after the portal password change.",
-    "solution": "SAL-EINV-401 started right after the GST portal password was changed. The API password stored in Admin > Integrations > E-Invoice was out of date. Update the API user and password there and generate the IRN again. No developer is needed. If the credentials are correct, it is the token refresh service instead (see the e-invoice 401 case where the service had stopped).",
+    "root_cause": "The saved government portal password was old.",
+    "solution": "after asking, the government invoice number failed after the portal password changed. Support updates the saved connection password to the client's confirmed new one. Test the connection and retry one bill.",
     "resolved_by_role": "support",
-    "time_to_resolve_hours": 0.8,
+    "time_to_resolve_hours": 2,
     "error_codes": [
       "SAL-EINV-401"
     ],
-    "config_keys": [
-      "EINV.API_USER"
-    ],
+    "config_keys": [],
     "resolution_steps": [
-      "Ask whether the GST portal password was changed recently.",
-      "Update the API user and password in Admin > Integrations > E-Invoice.",
-      "Generate the IRN again."
+      "Ask whether the password changed",
+      "Update the saved connection password",
+      "Test and retry once"
     ],
     "module": "sales"
   },
   {
     "ticket_id": "T-10018",
-    "created_at": "2026-09-26T11:40:00Z",
-    "client_id": "C-019",
+    "created_at": "2026-09-18T09:00:00Z",
+    "client_id": "C-018",
     "priority": "P3",
-    "subject": "PO 12L no approver",
-    "description": "PO-5890 for 12 lakh is stuck in pending approval. Workflow history shows nobody assigned.",
+    "subject": "order not moving",
+    "description": "order has been sitting there pls see",
     "attachments_text": null,
-    "root_cause": "The approval matrix had no approver for the 10L to 25L band.",
-    "solution": "The PO of 12 lakh had no approver because WF.PO.APPROVAL_MATRIX had no row for the 10L to 25L band. Workflow History showed nobody assigned. Add an approver for that amount band, with the client's approval, and the PO moves on to approval.",
+    "root_cause": "The order amount had no approver assigned.",
+    "solution": "after asking, the order's approval history showed no person for its amount. With the buyer's approval, an admin adds a person for that amount range. Check that the order reaches them.",
     "resolved_by_role": "support",
-    "time_to_resolve_hours": 1.5,
+    "time_to_resolve_hours": 2,
     "error_codes": [],
-    "config_keys": [
-      "WF.PO.APPROVAL_MATRIX"
-    ],
+    "config_keys": [],
     "resolution_steps": [
-      "Open the PO and check Workflow History. It shows nobody assigned.",
-      "Add an approver for that amount band in WF.PO.APPROVAL_MATRIX, with the client's approval.",
-      "The PO then moves on to approval."
+      "Ask for the order",
+      "Check approval history",
+      "Admin adds the approved person for that range"
     ],
     "module": "procurement"
   },
   {
     "ticket_id": "T-10019",
-    "created_at": "2026-09-27T09:00:00Z",
-    "client_id": "C-014",
-    "priority": "P4",
-    "subject": "Old address on PO print",
-    "description": "PO print is showing the supplier's old address. They moved last month.",
+    "created_at": "2026-09-19T09:00:00Z",
+    "client_id": "C-019",
+    "priority": "P3",
+    "subject": "Old supplier address",
+    "description": "Supplier moved but today's order print still has the old street.",
     "attachments_text": null,
-    "root_cause": "The supplier master record still held the old address.",
-    "solution": "The PO print takes the address from the supplier master, which still held the old address. Update the address in the supplier master record and re-print the PO. Support can do this. For bank detail changes, always get written confirmation from the client first.",
+    "root_cause": "The supplier address had not been updated.",
+    "solution": "The order print used the supplier's old address. Support updates the supplier record with the buyer's confirmed address. Print the order again and check it.",
     "resolved_by_role": "support",
-    "time_to_resolve_hours": 0.5,
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
     "resolution_steps": [
-      "Open the supplier master record.",
-      "Update the address.",
-      "Re-print the PO."
+      "Confirm the new address with the buyer",
+      "Update the supplier record",
+      "Print and check"
     ],
-    "module": "hr_payroll"
+    "module": "sales"
   },
   {
     "ticket_id": "T-10020",
-    "created_at": "2026-09-27T12:00:00Z",
-    "client_id": "C-002",
-    "priority": "P2",
-    "subject": "Zero salary for joiner",
-    "description": "Employee joined 22-Sep, after our payroll cut-off of 20-Sep. September payroll shows net pay 0 for them.",
+    "created_at": "2026-09-20T09:00:00Z",
+    "client_id": "C-001",
+    "priority": "P3",
+    "subject": "salary missing",
+    "description": "one staff pay missing pls check",
     "attachments_text": null,
-    "root_cause": "Joining date was after the payroll cut-off, so the employee was not part of the September run.",
-    "solution": "The employee joined after the payroll cut-off date (20 Sep), so they are not part of the September run. This is expected, not a bug. They are paid the days worked in the next month's run, or in a supplementary run, depending on company policy. Ask the HR head and note the decision on the employee record.",
+    "root_cause": "The employee joined after the monthly pay cut-off.",
+    "solution": "after asking, the employee joined too late for this month's regular pay run. HR decides whether to pay the worked days next month or in an extra run under company policy. Payroll records that decision before running pay.",
     "resolved_by_role": "functional",
-    "time_to_resolve_hours": 1.0,
+    "time_to_resolve_hours": 2,
     "error_codes": [],
-    "config_keys": [
-      "PAY.PRORATE_FIRST_MONTH"
-    ],
+    "config_keys": [],
     "resolution_steps": [
-      "Check the payroll cut-off date and the employee's joining date.",
-      "If the joining date is after the cut-off, the employee is not in this month's run. This is expected.",
-      "Pay the days worked in the next month's run, or in a supplementary run, as per company policy. Ask the HR head.",
-      "Note it on the employee record."
+      "Ask for joining date and pay month",
+      "Check the cut-off",
+      "HR agrees when to pay"
     ],
     "module": null
   },
   {
     "ticket_id": "T-10021",
-    "created_at": "2026-09-28T09:30:00Z",
+    "created_at": "2026-09-21T09:00:00Z",
     "client_id": "C-002",
     "priority": "P3",
-    "subject": "Wrong bank account in payroll",
-    "description": "One employee's salary went to the old bank account. HR has already updated the new account in the employee screen.",
+    "subject": "bank issue",
+    "description": "bank details changed but payment looks wrong",
     "attachments_text": null,
-    "root_cause": "The new bank details were saved after the payroll run was approved.",
-    "solution": "The new bank account was saved after the payroll run was approved, so the bank file still used the old account. Re-run payroll for that employee only (Payroll > Run > Single Employee) and generate the bank file again. In future, HR should update bank details before the run is approved.",
+    "root_cause": "The bank file was made before the account change.",
+    "solution": "after asking, the employee's bank account changed after pay approval, so the file still held the old account. Payroll checks whether the file has already been sent before replacing anything. For an unsent file, rerun that employee and make the bank file again.",
     "resolved_by_role": "functional",
-    "time_to_resolve_hours": 2.0,
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
     "resolution_steps": [
-      "Check the bank details on the employee record against the payroll run date.",
-      "Re-run payroll for that employee only (Payroll > Run > Single Employee).",
-      "Regenerate the bank file.",
-      "Tell HR to update bank details before the run is approved."
+      "Ask for employee and file status",
+      "Confirm the file is unsent",
+      "Rerun that employee and remake the file"
     ],
     "module": "hr_payroll"
   },
   {
     "ticket_id": "T-10022",
-    "created_at": "2026-09-28T11:10:00Z",
+    "created_at": "2026-09-22T09:00:00Z",
     "client_id": "C-003",
     "priority": "P3",
     "subject": "numbers wrong",
-    "description": "The numbers in the report are wrong, please check urgently.",
+    "description": "report total wrong again urgent",
     "attachments_text": null,
-    "root_cause": "Unclear at first. After asking, it was the Sep trial balance, which was 18,400 off against the AP sub-ledger.",
-    "solution": "The ticket said only that report numbers were wrong. After asking, it was the September trial balance, off by 18,400 against the AP sub-ledger. The cause was invoice VI-3301, which had been parked and never posted. Post the invoice and re-run the trial balance. Do not fix a difference by posting a manual journal.",
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 20.0,
+    "root_cause": "A saved supplier bill was never posted.",
+    "solution": "after asking, the report was the trial balance, and a supplier bill was only saved as a draft. Finance posts the confirmed bill and refreshes the report. Do not add a separate balancing entry.",
+    "resolved_by_role": "functional",
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
     "resolution_steps": [
-      "Ask which report and which period is wrong.",
-      "Compare the trial balance with the AP sub-ledger and find the difference (18,400).",
-      "Find the parked invoice VI-3301 that was never posted.",
-      "Post it and re-run the trial balance."
+      "Ask which report and month",
+      "Find the saved bill",
+      "Post it and refresh totals"
     ],
     "module": "finance"
   },
   {
     "ticket_id": "T-10023",
-    "created_at": "2026-09-29T08:40:00Z",
-    "client_id": "C-007",
+    "created_at": "2026-09-23T09:00:00Z",
+    "client_id": "C-004",
     "priority": "P3",
-    "subject": "VPN not connecting",
-    "description": "Our staff cannot connect to office VPN from home since morning, so they cannot open SpectrumERP.",
+    "subject": "Home connection",
+    "description": "Our office VPN will not connect from home; other websites work.",
     "attachments_text": null,
-    "root_cause": "The client's own VPN and network. Not caused by SpectrumERP.",
-    "solution": "The VPN problem is on the client's own network, not in SpectrumERP. We cannot fix it. Redirect the client to their own IT team.",
+    "root_cause": "The client's VPN connection was unavailable.",
+    "solution": "This was the client's private network connection. Support passed the connection details to the client's IT team. No ERP document needed changing.",
     "resolved_by_role": "support",
-    "time_to_resolve_hours": 0.3,
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
     "resolution_steps": [
-      "Not a SpectrumERP problem: the client's VPN and network.",
-      "Redirect to the client's IT team."
+      "Record the VPN symptom",
+      "Refer to client IT"
     ],
-    "module": "inventory"
+    "module": "sales"
   },
   {
     "ticket_id": "T-10024",
-    "created_at": "2026-09-29T10:20:00Z",
-    "client_id": "C-019",
-    "priority": "P4",
-    "subject": "Barcode scanner not reading",
-    "description": "Our new barcode scanner types garbage characters in the goods receipt screen.",
+    "created_at": "2026-09-24T09:00:00Z",
+    "client_id": "C-005",
+    "priority": "P3",
+    "subject": "Scanner trouble",
+    "description": "Scanner types random symbols even in a blank text editor.",
     "attachments_text": null,
-    "root_cause": "Hardware keyboard-layout problem on the client's computer, not an ERP defect.",
-    "solution": "The scanner types garbage because of a keyboard layout setting on the client's computer. This is hardware, not an ERP defect. Advise the client's IT team to set the scanner to the correct keyboard layout.",
+    "root_cause": "The scanner used the wrong keyboard layout.",
+    "solution": "The scanner had the wrong keyboard layout. Support asked the client's IT team to check the device setup. This was outside ERP support.",
     "resolved_by_role": "support",
-    "time_to_resolve_hours": 0.5,
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
     "resolution_steps": [
-      "Hardware keyboard-layout issue on the client's computer.",
-      "Advise the client's IT team to set the scanner to the right keyboard layout."
+      "Confirm it happens outside ERP",
+      "Send to client IT"
     ],
     "module": null
   },
   {
     "ticket_id": "T-10025",
-    "created_at": "2026-09-29T12:15:00Z",
-    "client_id": "C-021",
-    "priority": "P4",
-    "subject": "Training for new HR staff",
-    "description": "Please arrange a training session for 4 new HR staff on payroll processing.",
+    "created_at": "2026-09-25T09:00:00Z",
+    "client_id": "C-006",
+    "priority": "P3",
+    "subject": "need help with staff",
+    "description": "new people need help can you arrange",
     "attachments_text": null,
-    "root_cause": "Training request, not a support issue.",
-    "solution": "Training is not a support service. Pass the request to the account manager, who can schedule paid training for the new HR staff.",
+    "root_cause": "The client wanted payroll training.",
+    "solution": "after asking, the request was for payroll training for new staff. Support sent it to the account manager to arrange a session. No pay records were changed.",
     "resolved_by_role": "support",
-    "time_to_resolve_hours": 0.3,
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
     "resolution_steps": [
-      "Training is not a support service.",
-      "Pass to the account manager to schedule paid training."
-    ],
-    "module": "hr_payroll"
-  },
-  {
-    "ticket_id": "T-10026",
-    "created_at": "2026-09-30T09:00:00Z",
-    "client_id": "C-014",
-    "priority": "P4",
-    "subject": "Move data from old software",
-    "description": "We are retiring our old accounting software. Can you migrate 5 years of data into SpectrumERP?",
-    "attachments_text": null,
-    "root_cause": "Project request, not a defect.",
-    "solution": "Migrating five years of data from another system is a project, not a defect. It needs scoping, so route it to the project team for a plan and quote.",
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 1.0,
-    "error_codes": [],
-    "config_keys": [],
-    "resolution_steps": [
-      "Project request, not a defect.",
-      "Route to the project team for scoping and a quote."
-    ],
-    "module": "finance"
-  },
-  {
-    "ticket_id": "T-10027",
-    "created_at": "2026-09-30T10:30:00Z",
-    "client_id": "C-011",
-    "priority": "P4",
-    "subject": "Link our web shop",
-    "description": "Can you connect our online shop to SpectrumERP so web orders become sales orders automatically?",
-    "attachments_text": null,
-    "root_cause": "Change request for a new integration.",
-    "solution": "Connecting an online shop so that web orders become sales orders is a new integration, so it is a change request. Route it to the change request process for estimation.",
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 1.0,
-    "error_codes": [],
-    "config_keys": [],
-    "resolution_steps": [
-      "Change request for a new integration.",
-      "Route to the change request process for estimation."
+      "Ask what help is needed",
+      "Send training request to account manager"
     ],
     "module": "other"
   },
   {
-    "ticket_id": "T-10028",
-    "created_at": "2026-09-30T14:00:00Z",
-    "client_id": "C-002",
-    "priority": "P4",
-    "subject": "Licence renewal price",
-    "description": "Our SpectrumERP licence ends in December. What will the renewal cost for 40 users?",
+    "ticket_id": "T-10026",
+    "created_at": "2026-09-26T09:00:00Z",
+    "client_id": "C-007",
+    "priority": "P3",
+    "subject": "Old data move",
+    "description": "Please bring five years of records from our old system into this one.",
     "attachments_text": null,
-    "root_cause": "Commercial question, not support.",
-    "solution": "A licence renewal price is a commercial question, not a support issue. Pass it to the account manager.",
+    "root_cause": "The client requested a data migration project.",
+    "solution": "Moving years of old data was a project request. Support sent it to the project team to agree scope and cost. Do not treat it as a failed import.",
     "resolved_by_role": "support",
-    "time_to_resolve_hours": 0.2,
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
     "resolution_steps": [
-      "Commercial question, not support.",
-      "Pass to the account manager."
+      "Record the requested data period",
+      "Send to project team"
+    ],
+    "module": "other"
+  },
+  {
+    "ticket_id": "T-10027",
+    "created_at": "2026-09-27T09:00:00Z",
+    "client_id": "C-008",
+    "priority": "P3",
+    "subject": "Connect webshop",
+    "description": "Please make web orders arrive here automatically; we have no connection yet.",
+    "attachments_text": null,
+    "root_cause": "The client requested a new shop connection.",
+    "solution": "The shop connection did not exist yet. Support routed it to the project team for scoping. There was no existing connection failure to fix.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
+    "error_codes": [],
+    "config_keys": [],
+    "resolution_steps": [
+      "Confirm it is a new connection",
+      "Send to project team"
+    ],
+    "module": "sales"
+  },
+  {
+    "ticket_id": "T-10028",
+    "created_at": "2026-09-28T09:00:00Z",
+    "client_id": "C-009",
+    "priority": "P3",
+    "subject": "Renewal price",
+    "description": "What will next year's licence for 30 users cost?",
+    "attachments_text": null,
+    "root_cause": "The client asked for a commercial quotation.",
+    "solution": "The question concerned licence renewal pricing. Support sent it to the account manager for a quote. Support did not invent a price or change user access.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
+    "error_codes": [],
+    "config_keys": [],
+    "resolution_steps": [
+      "Record user count and renewal period",
+      "Send to account manager"
     ],
     "module": null
   },
   {
     "ticket_id": "T-10029",
-    "created_at": "2026-10-01T08:15:00Z",
-    "client_id": "C-040",
+    "created_at": "2026-09-01T09:00:00Z",
+    "client_id": "C-010",
     "priority": "P3",
-    "subject": "Bank CSV stops at first row",
-    "description": "The bank statement import for account BA-31 rejects the first transaction as an invalid date. Same file imports if we remove the column-heading row.",
+    "subject": "bank upload issue",
+    "description": "FIN-BANK-014 on upload pls check",
     "attachments_text": null,
-    "root_cause": "The bank export contains a header but the saved import profile starts reading from row 1.",
-    "solution": "The bank export contains a header but the saved import profile starts reading from row 1. In Finance > Bank > Import Profiles, copy the current profile and set First data row to 2. Preview the statement with the copied profile; confirm dates and amounts align with the intended columns. Import once after checking the statement has not already been loaded; keep the original bank file for reconciliation.",
-    "resolution_steps": [
-      "In Finance > Bank > Import Profiles, copy the current profile and set First data row to 2.",
-      "Preview the statement with the copied profile; confirm dates and amounts align with the intended columns.",
-      "Import once after checking the statement has not already been loaded; keep the original bank file for reconciliation."
-    ],
+    "root_cause": "The bank upload treated the heading as its first transaction.",
+    "solution": "after asking, the bank file's heading was being read as a date. Finance copies the upload profile and sets First data row to 2. Preview the columns and check for an earlier load before importing once.",
+    "resolved_by_role": "functional",
+    "time_to_resolve_hours": 2,
     "error_codes": [
       "FIN-BANK-014"
     ],
-    "config_keys": [
-      "BANK.IMPORT.FIRST_DATA_ROW"
+    "config_keys": [],
+    "resolution_steps": [
+      "Ask for a sample file",
+      "Copy profile and start at row 2",
+      "Preview and check before one import"
     ],
-    "resolved_by_role": "functional",
-    "time_to_resolve_hours": 0.5,
     "module": "finance"
   },
   {
     "ticket_id": "T-10030",
-    "created_at": "2026-10-02T09:15:00Z",
-    "client_id": "C-041",
-    "priority": "P4",
-    "subject": "Cleared receipts absent from reconciliation",
-    "description": "Reconciliation for BA-44 has no receipts for 12 Oct, although the cash book lists them. The search is set to value date; the statement uses booking date.",
+    "created_at": "2026-09-02T09:00:00Z",
+    "client_id": "C-011",
+    "priority": "P3",
+    "subject": "Missing bank items",
+    "description": "Cash book has today's receipts but bank matching shows none; search uses value date.",
     "attachments_text": null,
-    "root_cause": "The reconciliation enquiry was filtered on value date rather than the bank booking date.",
-    "solution": "The reconciliation enquiry was filtered on value date rather than the bank booking date. Open Finance > Bank > Reconciliation and select the affected account. Change Date basis from Value date to Booking date and enter the statement date range. Refresh and compare the receipt totals with the bank statement before matching.",
-    "resolution_steps": [
-      "Open Finance > Bank > Reconciliation and select the affected account.",
-      "Change Date basis from Value date to Booking date and enter the statement date range.",
-      "Refresh and compare the receipt totals with the bank statement before matching."
-    ],
+    "root_cause": "The bank search used the wrong kind of date.",
+    "solution": "The bank search used value date while the statement used booking date. Finance changes Date basis to Booking date for the statement range. Refresh and compare totals before matching.",
+    "resolved_by_role": "functional",
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 1,
+    "resolution_steps": [
+      "Check statement dates",
+      "Select Booking date",
+      "Refresh and compare"
+    ],
     "module": "finance"
   },
   {
     "ticket_id": "T-10031",
-    "created_at": "2026-10-03T10:15:00Z",
-    "client_id": "C-042",
-    "priority": "P4",
-    "subject": "Duplicate reference but supplier bill is new",
-    "description": "New invoice VI-851 has FIN-AP-409 duplicate supplier reference. There is an abandoned draft with the same reference and no posting number.",
+    "created_at": "2026-09-03T09:00:00Z",
+    "client_id": "C-012",
+    "priority": "P3",
+    "subject": "not saving",
+    "description": "FIN-AP-409 please check bill issue",
     "attachments_text": null,
-    "root_cause": "An unposted duplicate draft held the supplier reference.",
-    "solution": "An unposted duplicate draft held the supplier reference. Search AP invoices for the supplier and reference, including drafts. Have AP confirm the abandoned document has no posting number and cancel that draft through the invoice screen. Retry the new invoice once and verify only one posted invoice exists for that supplier reference.",
-    "resolution_steps": [
-      "Search AP invoices for the supplier and reference, including drafts.",
-      "Have AP confirm the abandoned document has no posting number and cancel that draft through the invoice screen.",
-      "Retry the new invoice once and verify only one posted invoice exists for that supplier reference."
-    ],
+    "root_cause": "An abandoned bill draft held the supplier reference.",
+    "solution": "after asking, a supplier bill could not save because an abandoned draft held its reference. Finance checks the supplier and reference, confirms the old draft was never posted and cancels it. Retry once and check there is only one posted bill.",
+    "resolved_by_role": "functional",
+    "time_to_resolve_hours": 2,
     "error_codes": [
       "FIN-AP-409"
     ],
     "config_keys": [],
-    "resolved_by_role": "functional",
-    "time_to_resolve_hours": 1.5,
-    "module": "inventory"
+    "resolution_steps": [
+      "Ask for supplier and bill reference",
+      "Confirm old draft is unposted and cancel it",
+      "Retry and check one posted bill"
+    ],
+    "module": "sales"
   },
   {
     "ticket_id": "T-10032",
-    "created_at": "2026-10-04T11:15:00Z",
-    "client_id": "C-043",
+    "created_at": "2026-09-04T09:00:00Z",
+    "client_id": "C-013",
     "priority": "P2",
-    "subject": "Cash book PDF contains empty pages",
-    "description": "Cash book preview has rows but downloaded PDF is blank for every user after the report-host update. Export job reports FIN-PRINT-620.",
+    "subject": "Empty PDF",
+    "description": "Cash book has rows on screen but downloads blank since the update. FIN-PRINT-620.",
     "attachments_text": null,
-    "root_cause": "The report host lost its bundled fonts during the update.",
-    "solution": "The report host lost its bundled fonts during the update. Assigned developer: inspect report-font-cache and confirm the missing ERP font bundle matches FIN-PRINT-620. Restore the approved font bundle, rebuild report-font-cache and recycle the report renderer during the maintenance window. Render a small cash book PDF, compare it with preview and release the export to support after validation.",
-    "resolution_steps": [
-      "Assigned developer: inspect report-font-cache and confirm the missing ERP font bundle matches FIN-PRINT-620.",
-      "Restore the approved font bundle, rebuild report-font-cache and recycle the report renderer during the maintenance window.",
-      "Render a small cash book PDF, compare it with preview and release the export to support after validation."
-    ],
+    "root_cause": "The report update removed its fonts.",
+    "solution": "The report's fonts were missing after the update. Assigned developer only: restore the approved font bundle, rebuild report-font-cache and restart cashbook-renderer. Compare a small PDF with the screen before support sends it out.",
+    "resolved_by_role": "developer",
+    "time_to_resolve_hours": 6,
     "error_codes": [
       "FIN-PRINT-620"
     ],
     "config_keys": [],
-    "resolved_by_role": "developer",
-    "time_to_resolve_hours": 7,
+    "resolution_steps": [
+      "Restore approved fonts",
+      "Rebuild report-font-cache and restart cashbook-renderer",
+      "Compare PDF with screen"
+    ],
     "module": null
   },
   {
     "ticket_id": "T-10033",
-    "created_at": "2026-10-05T12:15:00Z",
-    "client_id": "C-044",
-    "priority": "P4",
-    "subject": "CSV amounts split into extra columns",
-    "description": "Trial balance on screen is fine but our semicolon-delimited export splits amounts like 1,250.50 into separate columns in the spreadsheet.",
+    "created_at": "2026-09-05T09:00:00Z",
+    "client_id": "C-014",
+    "priority": "P3",
+    "subject": "Sheet columns wrong",
+    "description": "Report export has the right totals but our spreadsheet breaks amounts into columns.",
     "attachments_text": null,
-    "root_cause": "The spreadsheet import delimiter did not match the ERP export profile.",
-    "solution": "The spreadsheet import delimiter did not match the ERP export profile. Check the delimiter shown on the ERP export profile without editing the report totals. In the spreadsheet import wizard select Semicolon and import amount columns using the export's decimal format. Compare the imported debit and credit totals with the ERP preview before using the sheet.",
-    "resolution_steps": [
-      "Check the delimiter shown on the ERP export profile without editing the report totals.",
-      "In the spreadsheet import wizard select Semicolon and import amount columns using the export's decimal format.",
-      "Compare the imported debit and credit totals with the ERP preview before using the sheet."
-    ],
+    "root_cause": "The spreadsheet used the wrong file separator.",
+    "solution": "The exported file used semicolons but the spreadsheet split it on commas. Support imports the file using Semicolon as its separator. Compare the sheet totals with the screen before using it.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 0.5,
+    "resolution_steps": [
+      "Check the file separator",
+      "Import with Semicolon",
+      "Compare totals"
+    ],
     "module": "finance"
   },
   {
     "ticket_id": "T-10034",
-    "created_at": "2026-10-06T13:15:00Z",
-    "client_id": "C-045",
+    "created_at": "2026-09-06T09:00:00Z",
+    "client_id": "C-015",
     "priority": "P2",
-    "subject": "One paisa remains after full allocation",
-    "description": "A receipt is fully matched but the allocation screen keeps a 0.01 residue on foreign-currency invoices. It repeats on 9.2.6 with FIN-AR-088.",
+    "subject": "Small balance remains",
+    "description": "Matching a foreign money receipt leaves 0.01 every time on version 9.2.6. FIN-AR-088.",
     "attachments_text": null,
-    "root_cause": "The allocation routine rounded converted lines separately and left a residual balance.",
-    "solution": "The allocation routine rounded converted lines separately and left a residual balance. Assigned developer: reproduce FIN-AR-088 and inspect AR_ALLOC_RESIDUE for the affected allocation IDs without changing posted balances. Apply HF-9.2.6-031 through the approved patch process and run its audited residue repair for the confirmed allocation IDs. Reconcile receipt and invoice balances with finance and verify a fresh allocation does not recreate the residue.",
-    "resolution_steps": [
-      "Assigned developer: reproduce FIN-AR-088 and inspect AR_ALLOC_RESIDUE for the affected allocation IDs without changing posted balances.",
-      "Apply HF-9.2.6-031 through the approved patch process and run its audited residue repair for the confirmed allocation IDs.",
-      "Reconcile receipt and invoice balances with finance and verify a fresh allocation does not recreate the residue."
-    ],
+    "root_cause": "The payment matching routine rounded each line separately.",
+    "solution": "The matching routine left a rounding remainder. Assigned developer only: check AR_ALLOC_RESIDUE and apply HF-9.2.6-031 with its checked repair for the affected matches. Finance compares the receipt and bill balances before another test.",
+    "resolved_by_role": "developer",
+    "time_to_resolve_hours": 6,
     "error_codes": [
       "FIN-AR-088"
     ],
     "config_keys": [],
-    "resolved_by_role": "developer",
-    "time_to_resolve_hours": 4,
+    "resolution_steps": [
+      "Check affected AR_ALLOC_RESIDUE rows",
+      "Apply HF-9.2.6-031 and checked repair",
+      "Compare balances and test"
+    ],
     "module": "finance"
   },
   {
     "ticket_id": "T-10035",
-    "created_at": "2026-10-07T14:15:00Z",
-    "client_id": "C-046",
+    "created_at": "2026-09-07T09:00:00Z",
+    "client_id": "C-016",
     "priority": "P3",
-    "subject": "Count upload treats cartons as pieces",
-    "description": "Cycle count preview shows 24 pieces where the sheet says 24 cartons. The upload profile uses PCS and this item has a maintained CTN conversion.",
+    "subject": "count wrong",
+    "description": "INV-COUNT-014 count numbers wrong pls help",
     "attachments_text": null,
-    "root_cause": "The count profile used the base unit instead of the supplied count unit.",
-    "solution": "The count profile used the base unit instead of the supplied count unit. Open Inventory > Counts > Import Profile and choose the sheet's Count unit column. Preview using CTN and confirm the existing item conversion gives the intended base quantity. Load the count draft only after the store supervisor confirms the converted quantity; review before posting adjustments.",
-    "resolution_steps": [
-      "Open Inventory > Counts > Import Profile and choose the sheet's Count unit column.",
-      "Preview using CTN and confirm the existing item conversion gives the intended base quantity.",
-      "Load the count draft only after the store supervisor confirms the converted quantity; review before posting adjustments."
+    "root_cause": "The count file used cartons but the upload assumed pieces.",
+    "solution": "after asking, the count sheet listed cartons while the upload assumed individual pieces. Stores maps the Count unit column and previews the item's existing carton size. The stores supervisor checks the converted quantity before loading the draft.",
+    "resolved_by_role": "functional",
+    "time_to_resolve_hours": 2,
+    "error_codes": [
+      "INV-COUNT-014"
     ],
-    "error_codes": [],
     "config_keys": [],
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 1.5,
-    "module": "procurement"
+    "resolution_steps": [
+      "Ask for count sheet and item",
+      "Map Count unit and preview",
+      "Supervisor checks before loading"
+    ],
+    "module": "sales"
   },
   {
     "ticket_id": "T-10036",
-    "created_at": "2026-10-08T15:15:00Z",
-    "client_id": "C-047",
-    "priority": "P4",
-    "subject": "Transfer vanished from available stock",
-    "description": "Transfer TR-844 left WH-04 yesterday and the truck has arrived at WH-06, but it is still in transit in ERP.",
+    "created_at": "2026-09-08T09:00:00Z",
+    "client_id": "C-017",
+    "priority": "P3",
+    "subject": "stock missing",
+    "description": "stock moved yesterday not showing here",
     "attachments_text": null,
-    "root_cause": "The source dispatch was posted but the destination receipt had not been acknowledged.",
-    "solution": "The source dispatch was posted but the destination receipt had not been acknowledged. Open Inventory > Transfers and inspect the dispatch and destination receipt for TR-844. Ask the receiving warehouse to verify the physical quantity and acknowledge the destination receipt against that transfer. Check that the in-transit quantity clears and the destination on-hand quantity increases; do not make a second transfer.",
-    "resolution_steps": [
-      "Open Inventory > Transfers and inspect the dispatch and destination receipt for TR-844.",
-      "Ask the receiving warehouse to verify the physical quantity and acknowledge the destination receipt against that transfer.",
-      "Check that the in-transit quantity clears and the destination on-hand quantity increases; do not make a second transfer."
-    ],
+    "root_cause": "The destination had not confirmed arrival of the transfer.",
+    "solution": "after asking, the goods had arrived but the receiving store had not confirmed the existing transfer receipt. Stores checks the actual quantity and confirms arrival against that transfer. Check the stock in both stores and do not make another transfer.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
-    "resolved_by_role": "functional",
-    "time_to_resolve_hours": 2,
+    "resolution_steps": [
+      "Ask for transfer and stores",
+      "Confirm destination receipt",
+      "Check both store totals"
+    ],
     "module": null
   },
   {
     "ticket_id": "T-10037",
-    "created_at": "2026-10-09T16:15:00Z",
-    "client_id": "C-048",
-    "priority": "P4",
-    "subject": "Batch arrived but cannot issue",
-    "description": "Batch B-47 shows 180 on hand and status Quality Hold. Inspection is signed off but stores still cannot pick it.",
+    "created_at": "2026-09-09T09:00:00Z",
+    "client_id": "C-018",
+    "priority": "P3",
+    "subject": "Cannot pick batch",
+    "description": "Inspection passed but the batch still says Quality Hold; release is not approved.",
     "attachments_text": null,
-    "root_cause": "The inspection result was saved but the quality release had not been approved.",
-    "solution": "The inspection result was saved but the quality release had not been approved. Open Inventory > Quality > Inspection Results for the batch and confirm the approved inspection record. Have the authorised quality supervisor approve Release to stock against that record. Refresh batch availability and retry the issue; do not bypass the hold or change expiry dates.",
-    "resolution_steps": [
-      "Open Inventory > Quality > Inspection Results for the batch and confirm the approved inspection record.",
-      "Have the authorised quality supervisor approve Release to stock against that record.",
-      "Refresh batch availability and retry the issue; do not bypass the hold or change expiry dates."
-    ],
+    "root_cause": "Quality release had not been approved.",
+    "solution": "Saving a good inspection result had not released the batch. The quality supervisor approves Release to stock against that result. Stores checks free stock before trying to pick again.",
+    "resolved_by_role": "functional",
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
-    "resolved_by_role": "functional",
-    "time_to_resolve_hours": 0.5,
+    "resolution_steps": [
+      "Check the inspection result",
+      "Quality supervisor approves release",
+      "Refresh and retry"
+    ],
     "module": "inventory"
   },
   {
     "ticket_id": "T-10038",
-    "created_at": "2026-10-10T08:15:00Z",
-    "client_id": "C-049",
+    "created_at": "2026-09-10T09:00:00Z",
+    "client_id": "C-019",
     "priority": "P3",
-    "subject": "Serial upload loses starting zero",
-    "description": "Serial register rejects 001783 after import. The spreadsheet preview has changed it to 1783 before upload.",
+    "subject": "Serial rejected",
+    "description": "Import shows 1762 but physical label is 001762. INV-SER-014.",
     "attachments_text": null,
-    "root_cause": "The spreadsheet treated serial identifiers as numbers and removed leading zeroes.",
-    "solution": "The spreadsheet treated serial identifiers as numbers and removed leading zeroes. Reopen the original serial list and format the Serial column as Text before entering or importing values. Preview the upload and verify full identifiers, including leading zeroes, match the physical labels. Discard the failed draft and import the corrected list once; reconcile the serial count before posting.",
-    "resolution_steps": [
-      "Reopen the original serial list and format the Serial column as Text before entering or importing values.",
-      "Preview the upload and verify full identifiers, including leading zeroes, match the physical labels.",
-      "Discard the failed draft and import the corrected list once; reconcile the serial count before posting."
-    ],
-    "error_codes": [],
-    "config_keys": [],
+    "root_cause": "The spreadsheet removed the serial's starting zeroes.",
+    "solution": "The spreadsheet treated serial numbers as numbers and dropped their starting zeroes. Stores uses the original list and makes the Serial column Text. Preview the full numbers before replacing the failed draft and importing once.",
     "resolved_by_role": "support",
-    "time_to_resolve_hours": 1,
+    "time_to_resolve_hours": 2,
+    "error_codes": [
+      "INV-SER-014"
+    ],
+    "config_keys": [],
+    "resolution_steps": [
+      "Use original serial list",
+      "Set Serial column to Text",
+      "Check full numbers and import once"
+    ],
     "module": "inventory"
   },
   {
     "ticket_id": "T-10039",
-    "created_at": "2026-10-11T09:15:00Z",
-    "client_id": "C-050",
+    "created_at": "2026-09-11T09:00:00Z",
+    "client_id": "C-001",
     "priority": "P2",
-    "subject": "ERP sends same pallet label repeatedly",
-    "description": "Pallet label job for one pallet prints again after each successful acknowledgement. Other ERP printing is normal; log has INV-LBL-208.",
+    "subject": "Labels repeat",
+    "description": "One pallet label keeps printing after each successful reply. INV-LBL-208; other jobs end normally.",
     "attachments_text": null,
-    "root_cause": "An acknowledgement retry left one label job active in the spool queue.",
-    "solution": "An acknowledgement retry left one label job active in the spool queue. Assigned developer: pause label-spooler and inspect INV_LABEL_QUEUE for the job with repeated successful acknowledgements. Mark only the confirmed acknowledged job completed using the supported queue repair procedure, then resume label-spooler. Print one test label and verify the acknowledgement ends the job without another retry.",
-    "resolution_steps": [
-      "Assigned developer: pause label-spooler and inspect INV_LABEL_QUEUE for the job with repeated successful acknowledgements.",
-      "Mark only the confirmed acknowledged job completed using the supported queue repair procedure, then resume label-spooler.",
-      "Print one test label and verify the acknowledgement ends the job without another retry."
-    ],
+    "root_cause": "A finished label job stayed active in the print queue.",
+    "solution": "A finished label job was being retried. Assigned developer only: pause label-spooler, check INV_LABEL_QUEUE and complete only the confirmed finished job through the supported repair. Resume printing and verify one test ends after one label.",
+    "resolved_by_role": "developer",
+    "time_to_resolve_hours": 6,
     "error_codes": [
       "INV-LBL-208"
     ],
     "config_keys": [],
-    "resolved_by_role": "developer",
-    "time_to_resolve_hours": 4,
-    "module": "hr_payroll"
+    "resolution_steps": [
+      "Pause label-spooler",
+      "Repair the confirmed INV_LABEL_QUEUE job",
+      "Resume and test one label"
+    ],
+    "module": "sales"
   },
   {
     "ticket_id": "T-10040",
-    "created_at": "2026-10-12T10:15:00Z",
-    "client_id": "C-051",
-    "priority": "P4",
-    "subject": "Credit note quantity already returned",
-    "description": "Credit note for return RT-411 says SAL-RET-031 already credited. We had cancelled an unposted credit draft yesterday.",
+    "created_at": "2026-09-12T09:00:00Z",
+    "client_id": "C-002",
+    "priority": "P3",
+    "subject": "credit not working",
+    "description": "SAL-RET-031 cannot continue pls check",
     "attachments_text": null,
-    "root_cause": "The cancelled draft retained a return allocation that can be released through the return enquiry.",
-    "solution": "The cancelled draft retained a return allocation that can be released through the return enquiry. Open Sales > Returns > Allocation Enquiry and find the affected return line. Confirm the earlier credit draft is cancelled and has no accounting posting, then use Release draft allocation. Create the replacement credit note from the released return and check the total credited quantity.",
-    "resolution_steps": [
-      "Open Sales > Returns > Allocation Enquiry and find the affected return line.",
-      "Confirm the earlier credit draft is cancelled and has no accounting posting, then use Release draft allocation.",
-      "Create the replacement credit note from the released return and check the total credited quantity."
-    ],
+    "root_cause": "A cancelled credit draft still held the returned goods.",
+    "solution": "after asking, a cancelled credit draft still held the return. Support confirms that draft has no posting and releases its draft link in Sales > Returns > Allocation Enquiry. Make the replacement credit once and check the returned quantity.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
     "error_codes": [
       "SAL-RET-031"
     ],
     "config_keys": [],
-    "resolved_by_role": "functional",
-    "time_to_resolve_hours": 2,
+    "resolution_steps": [
+      "Ask for return and old draft",
+      "Confirm unposted and release draft link",
+      "Make credit once and check quantity"
+    ],
     "module": null
   },
   {
     "ticket_id": "T-10041",
-    "created_at": "2026-10-13T11:15:00Z",
-    "client_id": "C-052",
+    "created_at": "2026-09-13T09:00:00Z",
+    "client_id": "C-003",
     "priority": "P3",
-    "subject": "Order picks retired ship-to",
-    "description": "Customer order defaults to the old delivery site although a new active ship-to exists.",
+    "subject": "Wrong destination",
+    "description": "Fresh order keeps picking the retired address; the new address is active.",
     "attachments_text": null,
-    "root_cause": "The customer still had the retired ship-to selected as its order default.",
-    "solution": "The customer still had the retired ship-to selected as its order default. Open Sales > Customer > Delivery Addresses and identify the approved active ship-to. Set that address as Default for orders and clear the default flag on the retired site. Re-select the ship-to on unconfirmed orders and preview the delivery address before confirmation.",
-    "resolution_steps": [
-      "Open Sales > Customer > Delivery Addresses and identify the approved active ship-to.",
-      "Set that address as Default for orders and clear the default flag on the retired site.",
-      "Re-select the ship-to on unconfirmed orders and preview the delivery address before confirmation."
-    ],
+    "root_cause": "The customer record still chose the retired address by default.",
+    "solution": "The old delivery address was still the customer's order default. Sales admin makes the agreed active address the default and clears the old choice. Choose it again on unconfirmed orders and preview before confirming.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 0.5,
+    "resolution_steps": [
+      "Confirm the active delivery address",
+      "Change the customer default",
+      "Recheck unconfirmed orders"
+    ],
     "module": "sales"
   },
   {
     "ticket_id": "T-10042",
-    "created_at": "2026-10-14T12:15:00Z",
-    "client_id": "C-040",
-    "priority": "P4",
-    "subject": "Invoice PDF shows unfamiliar language",
-    "description": "Invoice values are right but headings are in another language for one customer only.",
+    "created_at": "2026-09-14T09:00:00Z",
+    "client_id": "C-004",
+    "priority": "P3",
+    "subject": "Wrong language",
+    "description": "One customer's bill headings print in another language; amounts are correct.",
     "attachments_text": null,
-    "root_cause": "The customer's document language overrides the user's interface language.",
-    "solution": "The customer's document language overrides the user's interface language. Open Sales > Customer > Documents and check Document language for the affected customer. With the sales administrator, select the agreed language and save the customer record. Reprint one existing invoice and confirm headings and values; no invoice cancellation is required.",
-    "resolution_steps": [
-      "Open Sales > Customer > Documents and check Document language for the affected customer.",
-      "With the sales administrator, select the agreed language and save the customer record.",
-      "Reprint one existing invoice and confirm headings and values; no invoice cancellation is required."
-    ],
+    "root_cause": "The customer's document language was wrong.",
+    "solution": "The customer's print language overrode the user's screen language. Sales admin corrects Document language on that customer's record. Reprint a sample without cancelling the bill.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 1,
+    "resolution_steps": [
+      "Check customer's Document language",
+      "Save the agreed language",
+      "Reprint one bill"
+    ],
     "module": "sales"
   },
   {
     "ticket_id": "T-10043",
-    "created_at": "2026-10-15T13:15:00Z",
-    "client_id": "C-041",
+    "created_at": "2026-09-15T09:00:00Z",
+    "client_id": "C-005",
     "priority": "P2",
-    "subject": "Order saves twice from one click",
-    "description": "After the 9.2.6 update the order form creates two draft numbers from a single save. Browser network trace shows a single request, SAL-SAVE-502.",
+    "subject": "Two drafts",
+    "description": "One press makes two order drafts on 9.2.6. Browser sent one request; SAL-SAVE-502.",
     "attachments_text": null,
-    "root_cause": "The save endpoint retried after a timeout without enforcing the existing idempotency key.",
-    "solution": "The save endpoint retried after a timeout without enforcing the existing idempotency key. Assigned developer: compare request IDs in so-save-handler and SO_SAVE_REQUEST to confirm a single request created two drafts. Apply HF-9.2.6-044, then cancel only the duplicate unposted draft after functional confirmation. Repeat the save with a timeout simulation and verify one request produces one draft.",
-    "resolution_steps": [
-      "Assigned developer: compare request IDs in so-save-handler and SO_SAVE_REQUEST to confirm a single request created two drafts.",
-      "Apply HF-9.2.6-044, then cancel only the duplicate unposted draft after functional confirmation.",
-      "Repeat the save with a timeout simulation and verify one request produces one draft."
-    ],
+    "root_cause": "A timed-out order save was processed twice.",
+    "solution": "A single order save was being processed twice after a delay. Assigned developer only: compare so-save-handler with SO_SAVE_REQUEST and apply HF-9.2.6-044. Cancel only the confirmed unposted duplicate and test one delayed save.",
+    "resolved_by_role": "developer",
+    "time_to_resolve_hours": 6,
     "error_codes": [
       "SAL-SAVE-502"
     ],
     "config_keys": [],
-    "resolved_by_role": "developer",
-    "time_to_resolve_hours": 8,
-    "module": "procurement"
+    "resolution_steps": [
+      "Compare so-save-handler and SO_SAVE_REQUEST",
+      "Apply HF-9.2.6-044",
+      "Confirm duplicate before cancelling and retest"
+    ],
+    "module": "finance"
   },
   {
     "ticket_id": "T-10044",
-    "created_at": "2026-10-16T14:15:00Z",
-    "client_id": "C-042",
+    "created_at": "2026-09-16T09:00:00Z",
+    "client_id": "C-006",
     "priority": "P3",
-    "subject": "Carton rounding blocks despatch confirmation",
-    "description": "Despatch DS-52 has 12.5 cartons for an item sold only in full cartons. SAL-DSP-019 appears before confirmation; no goods issue posted.",
+    "subject": "Half carton",
+    "description": "Unconfirmed delivery has 8.5 cartons but this item ships only in full cartons.",
     "attachments_text": null,
-    "root_cause": "The draft order used pieces but the despatch line retained a fractional carton quantity.",
-    "solution": "The draft order used pieces but the despatch line retained a fractional carton quantity. Compare the order and despatch units and the maintained carton conversion. With the sales coordinator, correct the unposted despatch to the agreed whole-carton quantity and leave the remainder on the order. Preview the revised despatch and confirm only after the customer-approved quantity is recorded.",
-    "resolution_steps": [
-      "Compare the order and despatch units and the maintained carton conversion.",
-      "With the sales coordinator, correct the unposted despatch to the agreed whole-carton quantity and leave the remainder on the order.",
-      "Preview the revised despatch and confirm only after the customer-approved quantity is recorded."
-    ],
-    "error_codes": [
-      "SAL-DSP-019"
-    ],
-    "config_keys": [],
+    "root_cause": "The delivery kept a fractional carton quantity.",
+    "solution": "The order used pieces but delivery used cartons and left a fraction. Sales checks the item's carton size and agrees a whole-carton quantity with the customer. Correct the unposted delivery and leave the rest on the order.",
     "resolved_by_role": "functional",
     "time_to_resolve_hours": 2,
+    "error_codes": [],
+    "config_keys": [],
+    "resolution_steps": [
+      "Compare piece and carton quantities",
+      "Agree whole cartons",
+      "Correct draft and leave remainder"
+    ],
     "module": null
   },
   {
     "ticket_id": "T-10045",
-    "created_at": "2026-10-17T15:15:00Z",
-    "client_id": "C-043",
-    "priority": "P4",
-    "subject": "Closed PO still accepts reminder emails",
-    "description": "PO is fully closed but buyer keeps getting overdue reminders for it. The reminder rule still includes Closed status.",
+    "created_at": "2026-09-17T09:00:00Z",
+    "client_id": "C-007",
+    "priority": "P3",
+    "subject": "reminder issue",
+    "description": "same reminders again please check",
     "attachments_text": null,
-    "root_cause": "The buyer's reminder profile included closed purchase orders.",
-    "solution": "The buyer's reminder profile included closed purchase orders. Open Procurement > Reminders > Profiles for the buyer. Remove Closed from the included PO statuses while preserving the open-order statuses. Run Preview and confirm the closed PO is excluded before saving the reminder schedule.",
-    "resolution_steps": [
-      "Open Procurement > Reminders > Profiles for the buyer.",
-      "Remove Closed from the included PO statuses while preserving the open-order statuses.",
-      "Run Preview and confirm the closed PO is excluded before saving the reminder schedule."
-    ],
+    "root_cause": "The reminder view included closed orders.",
+    "solution": "after asking, the buyer was still reminded about finished orders. Support removes Closed from that buyer's reminder statuses and keeps the open ones. Preview before saving the reminder schedule.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
     "error_codes": [],
     "config_keys": [],
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 0.5,
+    "resolution_steps": [
+      "Ask which reminder and order",
+      "Remove Closed from included statuses",
+      "Preview and save"
+    ],
     "module": "procurement"
   },
   {
     "ticket_id": "T-10046",
-    "created_at": "2026-10-18T16:15:00Z",
-    "client_id": "C-044",
-    "priority": "P4",
-    "subject": "Receipt cannot reopen cancelled draft",
-    "description": "GRN draft says PRC-GR-072 source line reserved, after a different receipt draft was abandoned. PO line has no posted receipt.",
+    "created_at": "2026-09-18T09:00:00Z",
+    "client_id": "C-008",
+    "priority": "P3",
+    "subject": "Receipt line held",
+    "description": "PRC-GR-072 on the new receipt; another abandoned draft holds that line and nothing is posted.",
     "attachments_text": null,
-    "root_cause": "An abandoned unposted receipt draft still reserved the PO line.",
-    "solution": "An abandoned unposted receipt draft still reserved the PO line. Open Procurement > Goods Receipts > Drafts and locate the abandoned receipt for the same PO line. Confirm with stores that it has no posting number and cancel it through the draft screen. Reopen the intended draft, refresh the PO line and verify the received quantity before posting once.",
-    "resolution_steps": [
-      "Open Procurement > Goods Receipts > Drafts and locate the abandoned receipt for the same PO line.",
-      "Confirm with stores that it has no posting number and cancel it through the draft screen.",
-      "Reopen the intended draft, refresh the PO line and verify the received quantity before posting once."
-    ],
+    "root_cause": "An abandoned receipt draft held the order line.",
+    "solution": "An abandoned receipt draft still held the order line. Stores confirms the draft has no posting and cancels it in the receipt drafts page. Refresh the intended receipt and check quantity before posting once.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
     "error_codes": [
       "PRC-GR-072"
     ],
     "config_keys": [],
-    "resolved_by_role": "functional",
-    "time_to_resolve_hours": 1,
+    "resolution_steps": [
+      "Find the abandoned draft",
+      "Confirm unposted and cancel",
+      "Refresh intended receipt and post once"
+    ],
     "module": "procurement"
   },
   {
     "ticket_id": "T-10047",
-    "created_at": "2026-10-19T08:15:00Z",
-    "client_id": "C-045",
+    "created_at": "2026-09-19T09:00:00Z",
+    "client_id": "C-009",
     "priority": "P3",
-    "subject": "Supplier code not mapped on import",
-    "description": "Catalogue preview rejects supplier part VX-44 with PRC-CAT-011. Our internal item code is different.",
+    "subject": "upload wrong",
+    "description": "PRC-CAT-011 upload stuck pls help",
     "attachments_text": null,
-    "root_cause": "The supplier part number had no active item cross-reference.",
-    "solution": "The supplier part number had no active item cross-reference. Open Procurement > Supplier Catalogue > Item Mapping and select the supplier. Add the approved supplier-part to internal-item mapping with the correct purchase unit. Preview the catalogue again and verify the mapped item and unit before importing.",
-    "resolution_steps": [
-      "Open Procurement > Supplier Catalogue > Item Mapping and select the supplier.",
-      "Add the approved supplier-part to internal-item mapping with the correct purchase unit.",
-      "Preview the catalogue again and verify the mapped item and unit before importing."
-    ],
+    "root_cause": "The supplier part had no link to our item.",
+    "solution": "after asking, the supplier catalogue used its own part code with no link to our item. The buyer adds the approved part-to-item link and purchase unit in Supplier Catalogue > Item Mapping. Preview before importing and never guess the item.",
+    "resolved_by_role": "functional",
+    "time_to_resolve_hours": 2,
     "error_codes": [
       "PRC-CAT-011"
     ],
     "config_keys": [],
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 1.5,
-    "module": "other"
-  },
-  {
-    "ticket_id": "T-10048",
-    "created_at": "2026-10-20T09:15:00Z",
-    "client_id": "C-046",
-    "priority": "P4",
-    "subject": "Buyer cannot convert released requisition",
-    "description": "Requisition is released and visible but Convert to PO is disabled only for the replacement buyer.",
-    "attachments_text": null,
-    "root_cause": "The buyer lacked the requisition conversion permission for the purchasing group.",
-    "solution": "The buyer lacked the requisition conversion permission for the purchasing group. In Admin > Security > Purchasing Groups, check the buyer's assigned group and Convert released requisition permission. Have the authorised client administrator grant that permission for the required group only. Sign out and back in, then convert the released requisition and verify its PO link.",
     "resolution_steps": [
-      "In Admin > Security > Purchasing Groups, check the buyer's assigned group and Convert released requisition permission.",
-      "Have the authorised client administrator grant that permission for the required group only.",
-      "Sign out and back in, then convert the released requisition and verify its PO link."
-    ],
-    "error_codes": [],
-    "config_keys": [],
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 2,
-    "module": null
-  },
-  {
-    "ticket_id": "T-10049",
-    "created_at": "2026-10-21T10:15:00Z",
-    "client_id": "C-047",
-    "priority": "P2",
-    "subject": "Approved PO PDF misses last page",
-    "description": "PO preview has 19 lines but the PDF stops at line 16, only after the latest renderer patch. PRC-PDF-116 in export log.",
-    "attachments_text": null,
-    "root_cause": "The PO renderer truncated a continuation page in the installed build.",
-    "solution": "The PO renderer truncated a continuation page in the installed build. Assigned developer: reproduce PRC-PDF-116 in po-pdf-renderer with a multi-page approved PO. Apply HF-9.2.6-052 and invalidate only the affected PO_PDF_CACHE entries. Regenerate and compare every line and the total with the approved PO before releasing the PDF.",
-    "resolution_steps": [
-      "Assigned developer: reproduce PRC-PDF-116 in po-pdf-renderer with a multi-page approved PO.",
-      "Apply HF-9.2.6-052 and invalidate only the affected PO_PDF_CACHE entries.",
-      "Regenerate and compare every line and the total with the approved PO before releasing the PDF."
-    ],
-    "error_codes": [
-      "PRC-PDF-116"
-    ],
-    "config_keys": [],
-    "resolved_by_role": "developer",
-    "time_to_resolve_hours": 4,
-    "module": "procurement"
-  },
-  {
-    "ticket_id": "T-10050",
-    "created_at": "2026-10-22T11:15:00Z",
-    "client_id": "C-048",
-    "priority": "P3",
-    "subject": "Approved leave absent from attendance",
-    "description": "Approved leave is still shown as absence in attendance for this month. Attendance was imported before leave approval.",
-    "attachments_text": null,
-    "root_cause": "The attendance draft had not refreshed approved leave after the import.",
-    "solution": "The attendance draft had not refreshed approved leave after the import. Open HR > Attendance > Monthly Draft for the employee and period. Use Refresh approved leave on the unapproved draft and review the dated leave entries. Have HR confirm the draft before approval; do not edit a completed payroll run from this screen.",
-    "resolution_steps": [
-      "Open HR > Attendance > Monthly Draft for the employee and period.",
-      "Use Refresh approved leave on the unapproved draft and review the dated leave entries.",
-      "Have HR confirm the draft before approval; do not edit a completed payroll run from this screen."
-    ],
-    "error_codes": [],
-    "config_keys": [],
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 1,
-    "module": "hr_payroll"
-  },
-  {
-    "ticket_id": "T-10051",
-    "created_at": "2026-10-23T12:15:00Z",
-    "client_id": "C-049",
-    "priority": "P4",
-    "subject": "Employee appears in wrong department filter",
-    "description": "Employee transfer is effective this week but directory search still puts them in the former department. Transfer document is only Saved.",
-    "attachments_text": null,
-    "root_cause": "The department transfer was saved as a draft and not confirmed.",
-    "solution": "The department transfer was saved as a draft and not confirmed. Open HR > Employee > Transfers and check the effective date and status. Have the authorised HR officer verify and confirm the saved transfer. Refresh the directory for a date on or after the effective date and verify the new department.",
-    "resolution_steps": [
-      "Open HR > Employee > Transfers and check the effective date and status.",
-      "Have the authorised HR officer verify and confirm the saved transfer.",
-      "Refresh the directory for a date on or after the effective date and verify the new department."
-    ],
-    "error_codes": [],
-    "config_keys": [],
-    "resolved_by_role": "functional",
-    "time_to_resolve_hours": 1.5,
-    "module": "inventory"
-  },
-  {
-    "ticket_id": "T-10052",
-    "created_at": "2026-10-24T13:15:00Z",
-    "client_id": "C-050",
-    "priority": "P4",
-    "subject": "Published payslip displays prior logo",
-    "description": "Payslip for current month has the old entity logo; payroll amounts are correct and the current entity has a new logo.",
-    "attachments_text": null,
-    "root_cause": "The payslip layout was linked to the retired entity branding profile.",
-    "solution": "The payslip layout was linked to the retired entity branding profile. Open Payroll > Payslips > Layout Assignment and check the employee group's entity branding profile. Have payroll admin assign the approved current branding profile without changing salary components. Regenerate a preview and verify the logo and amounts before publishing the replacement payslip.",
-    "resolution_steps": [
-      "Open Payroll > Payslips > Layout Assignment and check the employee group's entity branding profile.",
-      "Have payroll admin assign the approved current branding profile without changing salary components.",
-      "Regenerate a preview and verify the logo and amounts before publishing the replacement payslip."
-    ],
-    "error_codes": [],
-    "config_keys": [],
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 2,
-    "module": null
-  },
-  {
-    "ticket_id": "T-10053",
-    "created_at": "2026-10-25T14:15:00Z",
-    "client_id": "C-051",
-    "priority": "P2",
-    "subject": "Attendance totals doubled overnight",
-    "description": "Monthly attendance summary doubled worked days for a completed import. Raw punches have no duplicates; HR-ATT-206 appears after retry.",
-    "attachments_text": null,
-    "root_cause": "The summariser replayed an already committed import checkpoint.",
-    "solution": "The summariser replayed an already committed import checkpoint. Assigned developer: stop att-summary-worker and confirm duplicate checkpoints in ATT_IMPORT_CHECKPOINT for the affected import. Apply HF-9.2.6-063 and rebuild only the affected unapproved attendance summary using the original punch data. Compare daily totals with raw punches, restart att-summary-worker and obtain HR approval before payroll uses the result.",
-    "resolution_steps": [
-      "Assigned developer: stop att-summary-worker and confirm duplicate checkpoints in ATT_IMPORT_CHECKPOINT for the affected import.",
-      "Apply HF-9.2.6-063 and rebuild only the affected unapproved attendance summary using the original punch data.",
-      "Compare daily totals with raw punches, restart att-summary-worker and obtain HR approval before payroll uses the result."
-    ],
-    "error_codes": [
-      "HR-ATT-206"
-    ],
-    "config_keys": [],
-    "resolved_by_role": "developer",
-    "time_to_resolve_hours": 8,
-    "module": "hr_payroll"
-  },
-  {
-    "ticket_id": "T-10054",
-    "created_at": "2026-10-26T15:15:00Z",
-    "client_id": "C-052",
-    "priority": "P4",
-    "subject": "HR cannot download contract attachment",
-    "description": "New HR officer can see employee records but Download contract is disabled. The same attachment opens for the HR lead.",
-    "attachments_text": null,
-    "root_cause": "The officer's HR document access group excludes the Contract document type.",
-    "solution": "The officer's HR document access group excludes the Contract document type. Open Admin > Security > HR Document Access and compare the officer's approved access group. With HR lead approval add the Contract document type to the appropriate group for the permitted employee scope. Sign in again and test one permitted contract and one employee outside the allowed scope.",
-    "resolution_steps": [
-      "Open Admin > Security > HR Document Access and compare the officer's approved access group.",
-      "With HR lead approval add the Contract document type to the appropriate group for the permitted employee scope.",
-      "Sign in again and test one permitted contract and one employee outside the allowed scope."
-    ],
-    "error_codes": [],
-    "config_keys": [],
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 1,
-    "module": "hr_payroll"
-  },
-  {
-    "ticket_id": "T-10055",
-    "created_at": "2026-10-27T16:15:00Z",
-    "client_id": "C-040",
-    "priority": "P4",
-    "subject": "Ticket portal dates one day behind",
-    "description": "ERP support portal shows yesterday's date for tickets filed just after midnight. Local machine clock is correct; portal profile is set to UTC.",
-    "attachments_text": null,
-    "root_cause": "The support portal renders dates in the user's saved time zone.",
-    "solution": "The support portal renders dates in the user's saved time zone. Open Support Portal > My Profile > Regional Preferences. Set the approved local time zone and save, then reload the ticket list. Compare a ticket timestamp with its full timestamp in ticket details; no business document dates should be edited.",
-    "resolution_steps": [
-      "Open Support Portal > My Profile > Regional Preferences.",
-      "Set the approved local time zone and save, then reload the ticket list.",
-      "Compare a ticket timestamp with its full timestamp in ticket details; no business document dates should be edited."
-    ],
-    "error_codes": [],
-    "config_keys": [],
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 1.5,
-    "module": "finance"
-  },
-  {
-    "ticket_id": "T-10056",
-    "created_at": "2026-10-28T08:15:00Z",
-    "client_id": "C-041",
-    "priority": "P3",
-    "subject": "Portal rejects a small PDF",
-    "description": "Support portal says PORTAL-UP-013 file name invalid on a 90 KB PDF. Name contains a slash copied from the invoice reference.",
-    "attachments_text": null,
-    "root_cause": "The upload validator rejects path separator characters in attachment names.",
-    "solution": "The upload validator rejects path separator characters in attachment names. Rename a local copy of the file using letters, numbers, hyphens and a .pdf extension; remove slashes and backslashes. Attach that copy to the existing ticket rather than opening a duplicate. Open the attachment preview to confirm the intended file is attached.",
-    "resolution_steps": [
-      "Rename a local copy of the file using letters, numbers, hyphens and a .pdf extension; remove slashes and backslashes.",
-      "Attach that copy to the existing ticket rather than opening a duplicate.",
-      "Open the attachment preview to confirm the intended file is attached."
-    ],
-    "error_codes": [
-      "PORTAL-UP-013"
-    ],
-    "config_keys": [],
-    "resolved_by_role": "functional",
-    "time_to_resolve_hours": 2,
-    "module": null
-  },
-  {
-    "ticket_id": "T-10057",
-    "created_at": "2026-10-01T09:15:00Z",
-    "client_id": "C-042",
-    "priority": "P4",
-    "subject": "ERP opens the wrong company on every login",
-    "description": "User can choose company CO-07, but a fresh session always opens CO-02. Other staff are unaffected.",
-    "attachments_text": null,
-    "root_cause": "The user's saved startup company was still CO-02.",
-    "solution": "The user's saved startup company was still CO-02. Open My Profile > Startup Preferences and review Default company. Choose a company the user is already authorised to access and save. Sign out and start a fresh session, then confirm the header company before entering transactions.",
-    "resolution_steps": [
-      "Open My Profile > Startup Preferences and review Default company.",
-      "Choose a company the user is already authorised to access and save.",
-      "Sign out and start a fresh session, then confirm the header company before entering transactions."
-    ],
-    "error_codes": [],
-    "config_keys": [],
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 0.5,
-    "module": "other"
-  },
-  {
-    "ticket_id": "T-10058",
-    "created_at": "2026-10-02T10:15:00Z",
-    "client_id": "C-043",
-    "priority": "P2",
-    "subject": "Scheduled exports stay at preparing",
-    "description": "All scheduled exports remain Preparing after the worker upgrade; interactive export works. Job monitor shows SYS-EXP-408.",
-    "attachments_text": null,
-    "root_cause": "The export worker could not load its rotated queue credential.",
-    "solution": "The export worker could not load its rotated queue credential. Assigned developer: inspect export-queue-worker and confirm SYS-EXP-408 is an authentication failure against EXPORT_JOB_QUEUE. Reload the approved queue credential from the service secret store and restart export-queue-worker. Resume the existing queued jobs without submitting duplicates and verify one scheduled export completes.",
-    "resolution_steps": [
-      "Assigned developer: inspect export-queue-worker and confirm SYS-EXP-408 is an authentication failure against EXPORT_JOB_QUEUE.",
-      "Reload the approved queue credential from the service secret store and restart export-queue-worker.",
-      "Resume the existing queued jobs without submitting duplicates and verify one scheduled export completes."
-    ],
-    "error_codes": [
-      "SYS-EXP-408"
-    ],
-    "config_keys": [],
-    "resolved_by_role": "developer",
-    "time_to_resolve_hours": 8,
-    "module": "other"
-  },
-  {
-    "ticket_id": "T-10059",
-    "created_at": "2026-10-03T11:15:00Z",
-    "client_id": "C-044",
-    "priority": "P3",
-    "subject": "My saved view hides new tickets",
-    "description": "A saved support ticket view only shows last month's requests, while All Tickets includes today's ones.",
-    "attachments_text": null,
-    "root_cause": "The saved view retained a fixed date range.",
-    "solution": "The saved view retained a fixed date range. Open the saved view and inspect its Created date filter. Replace the fixed range with the desired rolling range and save the view under the user's profile. Refresh and compare against All Tickets for a known recent ticket without changing team-wide views.",
-    "resolution_steps": [
-      "Open the saved view and inspect its Created date filter.",
-      "Replace the fixed range with the desired rolling range and save the view under the user's profile.",
-      "Refresh and compare against All Tickets for a known recent ticket without changing team-wide views."
-    ],
-    "error_codes": [],
-    "config_keys": [],
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 1.5,
-    "module": "inventory"
-  },
-  {
-    "ticket_id": "T-10060",
-    "created_at": "2026-10-04T12:15:00Z",
-    "client_id": "C-045",
-    "priority": "P4",
-    "subject": "Admin can view audit but cannot export",
-    "description": "Authorised auditor sees audit history but Export is disabled after moving to a new role. No error on screen.",
-    "attachments_text": null,
-    "root_cause": "Audit export is a separate permission from audit viewing.",
-    "solution": "Audit export is a separate permission from audit viewing. Open Admin > Security > Roles and inspect Audit history export for the auditor's approved role. Obtain the client's access owner approval and grant the export permission for the intended scope only. Start a new session and export a small date range; confirm the file stays within the permitted company scope.",
-    "resolution_steps": [
-      "Open Admin > Security > Roles and inspect Audit history export for the auditor's approved role.",
-      "Obtain the client's access owner approval and grant the export permission for the intended scope only.",
-      "Start a new session and export a small date range; confirm the file stays within the permitted company scope."
-    ],
-    "error_codes": [],
-    "config_keys": [],
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 2,
-    "module": null
-  },
-  {
-    "ticket_id": "T-10061",
-    "created_at": "2026-10-12T05:50:00Z",
-    "client_id": "C-021",
-    "priority": "P2",
-    "subject": "cant send stock",
-    "description": "not able to send the goods today. customer waiting. pls check",
-    "attachments_text": null,
-    "root_cause": "Customer credit exposure was above the limit because a paid invoice was not yet matched.",
-    "solution": "The ticket gave no screen, document or error text. After asking for the order number, the delivery failed with SAL-112, customer credit limit exceeded. Check the customer's exposure in Sales > Customer > Credit Info. If a payment was received but not matched to the invoice, ask finance to match it so the exposure drops. Otherwise a user with the Credit Controller role releases the order in Sales > Credit Release.",
-    "resolved_by_role": "support",
-    "time_to_resolve_hours": 20.0,
-    "error_codes": [
-      "SAL-112"
-    ],
-    "config_keys": [
-      "SAL.CREDIT_CHECK_MODE"
-    ],
-    "resolution_steps": [
-      "Ask the client for the order number and the exact message.",
-      "Check the customer's exposure in Sales > Customer > Credit Info.",
-      "Finance matches any unmatched payment, or a Credit Controller releases the order in Sales > Credit Release."
+      "Ask for supplier part and intended item",
+      "Buyer adds approved item link and unit",
+      "Preview then import"
     ],
     "module": "sales"
   },
   {
-    "ticket_id": "T-10062",
-    "created_at": "2026-10-14T10:15:00Z",
-    "client_id": "C-009",
+    "ticket_id": "T-10048",
+    "created_at": "2026-09-20T09:00:00Z",
+    "client_id": "C-010",
     "priority": "P3",
-    "subject": "entry not going",
-    "description": "accounts entry is not going through since morning. same thing yesterday also",
+    "subject": "Buyer cannot convert",
+    "description": "Released request opens but only the replacement buyer cannot turn it into an order.",
     "attachments_text": null,
-    "root_cause": "Posting date fell in a fiscal period that was already closed.",
-    "solution": "The ticket did not say which entry or what error. After asking for a screenshot, the message was FIN-AP-217 on a supplier invoice dated in the previous month. FIN-AP-217 means the posting date is in a Closed or Locked fiscal period. Check the period in Finance > Setup > Fiscal Periods. If late posting is allowed, the finance head reopens the period or the invoice is posted with a date in the open period.",
-    "resolved_by_role": "functional",
-    "time_to_resolve_hours": 30.0,
-    "error_codes": [
-      "FIN-AP-217"
-    ],
-    "config_keys": [],
-    "resolution_steps": [
-      "Ask which entry fails and for a screenshot of the error.",
-      "Check the period status in Finance > Setup > Fiscal Periods.",
-      "Reopen the period with finance head approval, or post with a date in an open period."
-    ],
-    "module": null
-  },
-  {
-    "ticket_id": "T-10063",
-    "created_at": "2026-10-16T08:30:00Z",
-    "client_id": "C-033",
-    "priority": "P3",
-    "subject": "bank file issue",
-    "description": "bank thing not working properly since we changed bank. not able to proceed",
-    "attachments_text": null,
-    "root_cause": "The saved bank import profile expected the header row to be skipped.",
-    "solution": "The ticket was too vague to act on. After asking, the problem was the bank statement CSV import stopping at the first row with FIN-BANK-014. The new bank file has a header row but the saved import profile starts reading from row 1. In Finance > Bank > Import Profiles, copy the current profile, set the first data row to 2 and save it. Then re-import the statement.",
-    "resolved_by_role": "functional",
-    "time_to_resolve_hours": 18.0,
-    "error_codes": [
-      "FIN-BANK-014"
-    ],
-    "config_keys": [],
-    "resolution_steps": [
-      "Ask the client which screen fails and for the exact error.",
-      "Open Finance > Bank > Import Profiles and check the first data row of the profile used.",
-      "Copy the profile, set the first data row to 2, save and re-import the statement."
-    ],
-    "module": null
-  },
-  {
-    "ticket_id": "T-10064",
-    "created_at": "2026-10-19T04:45:00Z",
-    "client_id": "C-017",
-    "priority": "P4",
-    "subject": "cannot see something",
-    "description": "my menu is not showing, others can see it",
-    "attachments_text": null,
-    "root_cause": "The employee login had no self-service role assigned.",
-    "solution": "The user did not say which menu. After asking, it was the Payslips menu in the employee portal, and the error shown on opening was SEC-403. The login did not have the ESS_EMPLOYEE role. In Admin > Security > Users add the role. The user should log out and in again, because role changes apply from the next login.",
+    "root_cause": "The buyer lacked permission to convert buying requests.",
+    "solution": "The replacement buyer could view requests but could not convert them into orders. An admin grants the approved Convert released requisition permission for that buying group. Sign in again and test one request.",
     "resolved_by_role": "support",
-    "time_to_resolve_hours": 6.0,
+    "time_to_resolve_hours": 2,
+    "error_codes": [],
+    "config_keys": [],
+    "resolution_steps": [
+      "Check buyer and buying group",
+      "Grant approved conversion permission",
+      "Sign in again and test"
+    ],
+    "module": null
+  },
+  {
+    "ticket_id": "T-10049",
+    "created_at": "2026-09-21T09:00:00Z",
+    "client_id": "C-011",
+    "priority": "P2",
+    "subject": "Print loses lines",
+    "description": "Order screen has 23 lines but PDF stops at 16 after update. PRC-PDF-116.",
+    "attachments_text": null,
+    "root_cause": "The order printer dropped the next page.",
+    "solution": "The order printer dropped lines after its update. Assigned developer only: apply HF-9.2.6-052 to po-pdf-renderer and clear only affected PO_PDF_CACHE entries. Reprint and compare every line and total with the approved order.",
+    "resolved_by_role": "developer",
+    "time_to_resolve_hours": 6,
     "error_codes": [
-      "SEC-403"
+      "PRC-PDF-116"
     ],
     "config_keys": [],
     "resolution_steps": [
-      "Ask which menu is missing and for the user ID.",
-      "Open Admin > Security > Users and check the roles of that user.",
-      "Add ESS_EMPLOYEE and ask the user to log in again."
+      "Check the missing lines",
+      "Apply HF-9.2.6-052 and clear affected PO_PDF_CACHE",
+      "Compare full print with order"
+    ],
+    "module": "procurement"
+  },
+  {
+    "ticket_id": "T-10050",
+    "created_at": "2026-09-22T09:00:00Z",
+    "client_id": "C-012",
+    "priority": "P3",
+    "subject": "attendance wrong",
+    "description": "leave thing not right pls check",
+    "attachments_text": null,
+    "root_cause": "The attendance draft was made before leave approval.",
+    "solution": "after asking, approved leave was missing from an attendance draft made earlier. HR uses Refresh approved leave on the unapproved monthly draft. Review the dated entries before approving it for payroll.",
+    "resolved_by_role": "functional",
+    "time_to_resolve_hours": 2,
+    "error_codes": [],
+    "config_keys": [],
+    "resolution_steps": [
+      "Ask for employee and month",
+      "Refresh approved leave on unapproved draft",
+      "HR reviews dates before approval"
     ],
     "module": "hr_payroll"
   },
   {
-    "ticket_id": "T-10065",
-    "created_at": "2026-10-21T11:05:00Z",
-    "client_id": "C-026",
-    "priority": "P2",
-    "subject": "tax thing urgent",
-    "description": "e invoice thing not coming, tax deadline today pls help",
+    "ticket_id": "T-10051",
+    "created_at": "2026-09-23T09:00:00Z",
+    "client_id": "C-013",
+    "priority": "P3",
+    "subject": "Old department",
+    "description": "Move starts today but directory shows old department; move record only says Saved.",
     "attachments_text": null,
-    "root_cause": "Stored GST portal API password was out of date after the password was changed.",
-    "solution": "The ticket did not name the document or the error. After asking, invoices were failing to get an IRN with SAL-EINV-401. The GST portal password had been changed, so the API password saved in Admin > Integrations > E-Invoice was outdated. Update the saved password there, test the connection, and retry the failed invoices.",
+    "root_cause": "The employee move was saved but never confirmed.",
+    "solution": "The department move was still a draft. The HR officer checks its start date and confirms the saved transfer. Refresh the directory for a date after the move starts.",
     "resolved_by_role": "functional",
-    "time_to_resolve_hours": 8.0,
+    "time_to_resolve_hours": 2,
+    "error_codes": [],
+    "config_keys": [],
+    "resolution_steps": [
+      "Check transfer date and status",
+      "HR confirms the transfer",
+      "Refresh directory for the right date"
+    ],
+    "module": "sales"
+  },
+  {
+    "ticket_id": "T-10052",
+    "created_at": "2026-09-24T09:00:00Z",
+    "client_id": "C-014",
+    "priority": "P3",
+    "subject": "Old payslip logo",
+    "description": "Current pay is right but slip uses our previous company logo.",
+    "attachments_text": null,
+    "root_cause": "The payslip group used the old branding choice.",
+    "solution": "The payslip group still used the old company branding. Payroll admin assigns the approved current branding in Payslips > Layout Assignment. Preview the logo and pay amounts before publishing again.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
+    "error_codes": [],
+    "config_keys": [],
+    "resolution_steps": [
+      "Check group layout assignment",
+      "Choose approved current branding",
+      "Preview before publishing"
+    ],
+    "module": null
+  },
+  {
+    "ticket_id": "T-10053",
+    "created_at": "2026-09-25T09:00:00Z",
+    "client_id": "C-015",
+    "priority": "P2",
+    "subject": "Days counted twice",
+    "description": "Attendance days doubled after retry, but original clock records are single. Pay not approved. HR-ATT-206.",
+    "attachments_text": null,
+    "root_cause": "The attendance job counted the same upload twice.",
+    "solution": "The attendance job counted an upload twice. Assigned developer only: stop att-summary-worker, check ATT_IMPORT_CHECKPOINT and apply HF-9.2.6-063. Rebuild only the affected unapproved summary from original clock records and compare with HR before payroll.",
+    "resolved_by_role": "developer",
+    "time_to_resolve_hours": 6,
     "error_codes": [
-      "SAL-EINV-401"
+      "HR-ATT-206"
     ],
     "config_keys": [],
     "resolution_steps": [
-      "Ask which invoices fail and for the exact error.",
-      "Open Admin > Integrations > E-Invoice and compare the saved credentials with the GST portal.",
-      "Update the password, test the connection and retry the failed invoices."
+      "Stop att-summary-worker and check ATT_IMPORT_CHECKPOINT",
+      "Apply HF-9.2.6-063 and rebuild affected draft",
+      "Compare with original records and HR"
     ],
-    "module": "finance"
+    "module": "hr_payroll"
+  },
+  {
+    "ticket_id": "T-10054",
+    "created_at": "2026-09-26T09:00:00Z",
+    "client_id": "C-016",
+    "priority": "P3",
+    "subject": "cant download",
+    "description": "staff document download disabled need help",
+    "attachments_text": null,
+    "root_cause": "The HR access group did not allow contracts.",
+    "solution": "after asking, the missing download was an employee contract. With HR lead approval, an admin adds Contract to the user's document access group for the allowed employees only. Sign in again and test both allowed and excluded employees.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
+    "error_codes": [],
+    "config_keys": [],
+    "resolution_steps": [
+      "Ask for user and document",
+      "Approve Contract access for allowed employees",
+      "Sign in again and test scope"
+    ],
+    "module": "hr_payroll"
+  },
+  {
+    "ticket_id": "T-10055",
+    "created_at": "2026-09-27T09:00:00Z",
+    "client_id": "C-017",
+    "priority": "P3",
+    "subject": "Yesterday's ticket date",
+    "description": "Ticket filed just after midnight shows yesterday; profile time zone says UTC.",
+    "attachments_text": null,
+    "root_cause": "The portal used the user's saved time zone.",
+    "solution": "The portal displayed times using the user's saved UTC choice. Support sets the user's agreed local time zone in their profile. Reload and compare the full ticket time without changing business dates.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
+    "error_codes": [],
+    "config_keys": [],
+    "resolution_steps": [
+      "Check profile time zone",
+      "Save agreed local zone",
+      "Reload and compare ticket time"
+    ],
+    "module": "sales"
+  },
+  {
+    "ticket_id": "T-10056",
+    "created_at": "2026-09-28T09:00:00Z",
+    "client_id": "C-018",
+    "priority": "P3",
+    "subject": "Small PDF will not attach",
+    "description": "Portal rejects order/72.pdf although it is only 40 KB.",
+    "attachments_text": null,
+    "root_cause": "The attachment name contained a slash.",
+    "solution": "The slash in the file name blocked the upload. Support renames a local copy using letters, numbers and hyphens while keeping .pdf. Attach it to the existing ticket and check its preview.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
+    "error_codes": [],
+    "config_keys": [],
+    "resolution_steps": [
+      "Remove slash from a local file copy",
+      "Attach to the existing ticket",
+      "Check preview"
+    ],
+    "module": null
+  },
+  {
+    "ticket_id": "T-10057",
+    "created_at": "2026-09-01T09:00:00Z",
+    "client_id": "C-019",
+    "priority": "P3",
+    "subject": "Wrong company on sign-in",
+    "description": "Can choose company B, but every new sign-in starts in company A.",
+    "attachments_text": null,
+    "root_cause": "The user's startup company was still company A.",
+    "solution": "The user could access the right company but their startup choice was old. Support saves an already allowed company as Default company in the user's profile. Sign in again and check the company before entering data.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
+    "error_codes": [],
+    "config_keys": [],
+    "resolution_steps": [
+      "Check user's allowed companies",
+      "Save Default company",
+      "Sign in again and check header"
+    ],
+    "module": "other"
+  },
+  {
+    "ticket_id": "T-10058",
+    "created_at": "2026-09-02T09:00:00Z",
+    "client_id": "C-001",
+    "priority": "P2",
+    "subject": "Exports wait forever",
+    "description": "Timed exports stay Preparing after update; manual download works. SYS-EXP-408.",
+    "attachments_text": null,
+    "root_cause": "The timed export job could not read its queue password.",
+    "solution": "The timed export job lost access to its saved password. Assigned developer only: reload the approved queue password for export-queue-worker, restart it and check EXPORT_JOB_QUEUE. Resume existing jobs without duplicates and confirm one completes.",
+    "resolved_by_role": "developer",
+    "time_to_resolve_hours": 6,
+    "error_codes": [
+      "SYS-EXP-408"
+    ],
+    "config_keys": [],
+    "resolution_steps": [
+      "Check export-queue-worker and EXPORT_JOB_QUEUE",
+      "Reload approved password and restart",
+      "Resume existing jobs and test"
+    ],
+    "module": "other"
+  },
+  {
+    "ticket_id": "T-10059",
+    "created_at": "2026-09-03T09:00:00Z",
+    "client_id": "C-002",
+    "priority": "P3",
+    "subject": "cant see recent ones",
+    "description": "list is missing things please check",
+    "attachments_text": null,
+    "root_cause": "The saved ticket view kept an old date range.",
+    "solution": "after asking, the missing items were recent support tickets hidden by a saved view's old dates. Support changes that user's Created date filter to the required rolling range. Refresh and compare with All Tickets before saving.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
+    "error_codes": [],
+    "config_keys": [],
+    "resolution_steps": [
+      "Ask which list and ticket",
+      "Correct user's saved date filter",
+      "Compare with All Tickets"
+    ],
+    "module": "sales"
+  },
+  {
+    "ticket_id": "T-10060",
+    "created_at": "2026-09-04T09:00:00Z",
+    "client_id": "C-003",
+    "priority": "P3",
+    "subject": "Auditor cannot export",
+    "description": "Auditor can read account history but Export is grey after role change.",
+    "attachments_text": null,
+    "root_cause": "The new role allowed viewing but not exporting audit history.",
+    "solution": "The auditor's new role did not include audit export. With the access owner's approval, an admin grants Audit history export for the agreed companies only. Sign in again and test a small date range.",
+    "resolved_by_role": "support",
+    "time_to_resolve_hours": 2,
+    "error_codes": [],
+    "config_keys": [],
+    "resolution_steps": [
+      "Check approved audit export scope",
+      "Grant permission with access owner approval",
+      "Sign in again and test"
+    ],
+    "module": null
   }
 ]
