@@ -1,16 +1,5 @@
 # Intern Assignment: AI Support Ticket Assistant
 
-
-|                     |                                                                                                                                                                                                     |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Deadline**        | \[FILL: date and time, with time zone\] (7 days from when you receive this)                                                                                                                         |
-| **Expected effort** | 20 to 30 hours                                                                                                                                                                                      |
-| **How to submit**   | Send your GitHub repo link to \[FILL: email or form link\]                                                                                                                                          |
-| **Private repo?**   | Fine. Add these GitHub users as collaborators: \[FILL: usernames\]                                                                                                                                  |
-| **Language**        | Python 3.10 or newer                                                                                                                                                                                |
-| **Questions?**      | Read the [FAQ](#8-faq) first. If something is still unclear, make a reasonable assumption, write it in section 7 of your report, and carry on. A sensible, documented assumption costs you nothing. |
-
-
 ---
 
 ## 1. The problem
