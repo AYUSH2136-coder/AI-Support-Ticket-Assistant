@@ -81,13 +81,13 @@ The data is small on purpose: 5 module notes, 60 past tickets, 20 practice ticke
 
 ## 4. Read in this order
 
-| Step | Read | 
-|---|---|---|
-| 1 | `data/modules/*.txt` and `data/README.md` | 
-| 2 | [`docs/BUILD.md`](docs/BUILD.md): what to output and which commands to support | 
-| 3 | Build your system | 
-| 4 | [`validation/VALIDATION.md`](validation/VALIDATION.md): make `metrics.json`, run the check script | 
-| 5 | [`docs/REPORT.md`](docs/REPORT.md): write `report.md` | 
+| Step | Read |
+|---|---|
+| 1 | `data/modules/*.txt` and `data/README.md` |
+| 2 | [`docs/BUILD.md`](docs/BUILD.md): what to output and which commands to support |
+| 3 | Build your system |
+| 4 | [`validation/VALIDATION.md`](validation/VALIDATION.md): make `metrics.json` and run the check script |
+| 5 | [`docs/REPORT.md`](docs/REPORT.md): write `report.md` |
 
 ## 5. What to submit: exactly two files
 
