@@ -74,4 +74,4 @@ Use whatever tools you like. This is just what we expect to see.
 - **Model:** any provider or a local model is fine, for example OpenAI, Anthropic, Google, Groq or Ollama. We'll run your code with our own key for the same model, so mention which one you used.
 - **No paid account?** A free tier or a local model is fine.
 - **Database:** if you use one, it's easiest for us if it runs on your machine (Chroma, LanceDB, FAISS, Kùzu, SQLite, or `docker compose up`), so we don't need to sign up anywhere.
-- **Frameworks:** LangChain, LlamaIndex, LangGraph, Haystack or plain code, your choice. A Dockerfile is nice to have.
+- **Frameworks:** LangChain, LlamaIndex, LangGraph or plain code, your choice. A Dockerfile is nice to have.
