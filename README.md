@@ -81,7 +81,7 @@ The data is small on purpose: 5 module notes, 60 past tickets, 20 practice ticke
 
 ## 4. Read in this order
 
-| Step | Read | Time |
+| Step | Read | 
 |---|---|---|
 | 1 | `data/modules/*.txt` and `data/README.md` | 
 | 2 | [`docs/BUILD.md`](docs/BUILD.md): what to output and which commands to support | 
