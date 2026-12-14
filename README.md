@@ -1,7 +1,7 @@
 # Intern Assignment: AI Support Ticket Assistant
 
 > ## The report must be written by YOU, by hand. No AI.
-> Do **not** use ChatGPT, Claude, Copilot or any other AI to write or rewrite `report.md`. AI tools are fine for your **code**. A spell-checker is fine for the report. Short bullet points in simple English are perfectly OK. We will go through your report with you in the interview.
+> Do **not** use ChatGPT, Claude, Copilot or any other AI to write or rewrite `report.md`. AI tools are fine for your **code**. A spell-checker is fine for the report. Short bullet points in simple English are perfectly OK.
 
 ## 1. The problem
 
