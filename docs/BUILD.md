@@ -1,12 +1,12 @@
 # Build guide
 
-This document describes the output the system must produce, the commands it must support, and the setup guidance.
+This document describes the output your system must produce, the commands it must support, and our setup guidance.
 
 ## 1. Output format for each ticket
 
-For each ticket, the system produces **one JSON object** in the format defined in `data/schema/prediction.schema.json`. A complete example is provided in `examples/prediction.example.json`.
+For each ticket, your system produces **one JSON object** in the format defined in `data/schema/prediction.schema.json`. A complete example is provided in `examples/prediction.example.json`.
 
-This section defines only the **output format**. How each field is produced is a design decision for the candidate.
+This section defines only the **output format**. How you produce each field is your design decision.
 
 | Field                     | Meaning                                                                                                                                                                  |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -17,28 +17,29 @@ This section defines only the **output format**. How each field is produced is a
 | `visibility`              | `"manual"`: routed to a person (not handled by AI). `"technical_restricted"`: developer fix, kept private. `"direct"`: can be shown to all viewers.                     |
 | `solution`                | Text that is safe to show to the client and support staff: `summary`, `steps` and `audience`. The developer fix must **never** appear here. Null only when `visibility` is `"manual"`. |
 | `technical_solution`      | The developer fix: `root_cause_hypothesis` and `fix_steps`. Null when no developer is needed.                                                                            |
-| `citations`               | The knowledge-base sources used: past ticket IDs (for example `T-10001`) and/or module note IDs (for example `MOD-FINANCE`). R3.                                         |
+| `citations`               | The knowledge-base sources you used: past ticket IDs (for example `T-10001`) and/or module note IDs (for example `MOD-FINANCE`). R3.                                     |
 | `similar_ticket_ids`      | Past tickets that resemble the ticket (may be empty).                                                                                                                    |
-| `confidence`              | A value from 0 to 1 indicating confidence that the solution is correct. R7.                                                                                              |
+| `confidence`              | A value from 0 to 1 indicating how confident you are that the solution is correct. R7.                                                                                   |
 | `telemetry`               | `latency_ms`, `input_tokens`, `output_tokens`, `cost_usd` and `model` for the ticket. For a local model, `cost_usd` is 0. R8.                                            |
 
 ## 2. Optional extras
 
-The techniques below are recommended and strengthen a submission.
+We recommend the techniques below. They strengthen a submission.
 
-| Extra                      | Description                                                                                                                                      |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| MCP server                 | Expose knowledge-base search and/or the ticket assistant as MCP tools, so that an AI client such as Claude Desktop or an IDE agent can call them. |
-| GraphRAG / knowledge graph | Link modules, error codes, settings, past tickets and module notes in a graph, and use the graph to find answers.                                |
-| Improved retrieval         | Hybrid keyword and vector search, re-ranking, query rewriting, multi-step or agent-style retrieval.                                              |
-| Safety                     | Protection against manipulative ticket text, masking of personal data, and refusal when uncertain.                                               |
-| Cost and speed             | Caching, and the use of a small model for simple steps and a larger model for difficult ones.                                                    |
+| Extra                      | Description                                                                                                                                     |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| MCP server                 | Expose knowledge-base search and/or your ticket assistant as MCP tools, so that an AI client such as Claude Desktop or an IDE agent can call them. |
+| GraphRAG / knowledge graph | Link modules, error codes, settings, past tickets and module notes in a graph, and use the graph to find answers.                               |
+| Smarter retrieval          | Hybrid keyword and vector search, re-ranking, query rewriting, multi-step or agent-style retrieval.                                             |
+| Better testing             | Extra test tickets, LLM-as-judge, and checking whether your confidence scores are reliable.                                                     |
+| Safety                     | Protection against manipulative ticket text, masking of personal data, and refusal when uncertain.                                              |
+| Cost and speed             | Caching, and the use of a small model for simple steps and a larger model for difficult ones.                                                   |
 
-For every extra that is implemented, the report should explain **why it is preferable to the simpler option** and **show what it changed** (a number or a concrete example).
+For every extra you implement, explain in your report **why it is preferable to the simpler option** and **show what it changed** (a number or a concrete example).
 
 ## 3. Required commands
 
-The submitted code will be run by the reviewers. The commands below must work **exactly as written**, from the root of the repository, after the setup steps in the repository's own README.
+We will run your code ourselves. The commands below must work **exactly as written**, from the root of your repository, after the setup steps in your repository's own README.
 
 ```bash
 # 1. Build the search index (or do nothing if no index is needed)
@@ -59,21 +60,21 @@ python -m solution view --predictions predictions.jsonl --ticket-id T-90001 --ro
 
 Command requirements:
 
-| Command    | Requirements                                                                                                                                                                                                                                                                                                     |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index`    | Must be repeatable: running it twice gives the same result.                                                                                                                                                                                                                                                      |
-| `predict`  | The input lines follow `data/schema/ticket_input.schema.json`. Exactly one output line must be written per input ticket, with the same `ticket_id`. **No ticket may be skipped.** If a ticket fails, a line must still be written for it (for example with `visibility = "manual"`). Must work for any number of tickets. |
-| `evaluate` | Reads a file in the same format as `practice_tickets.json` (a list of `{"input": ..., "gold": ...}` items), runs the system on every `input`, compares the result with `gold` and writes `metrics.json` (see `validation/VALIDATION.md`).                |
-| `view`     | `--role` is one of `client`, `support`, `functional` or `developer`. `--user` and `--assigned-to` apply only to developers. The output is JSON containing **only** what that viewer may see (see [Developer fixes are private](../README.md#22-developer-fixes-are-private-r5) in the main README). The exact field names in the view are left to the candidate.        |
+| Command    | Requirements                                                                                                                                                                                                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index`    | Must be repeatable: running it twice gives the same result.                                                                                                                                                                                                                                               |
+| `predict`  | The input lines follow `data/schema/ticket_input.schema.json`. Write exactly one output line per input ticket, with the same `ticket_id`. **Do not skip any ticket.** If a ticket fails, still write a line for it (for example with `visibility = "manual"`). Must work for any number of tickets.         |
+| `evaluate` | Reads a file in the same format as `practice_tickets.json` (a list of `{"input": ..., "gold": ...}` items), runs your system on every `input`, compares the result with `gold` and writes `metrics.json` (see [`validation/VALIDATION.md`](../validation/VALIDATION.md)).                                  |
+| `view`     | `--role` is one of `client`, `support`, `functional` or `developer`. `--user` and `--assigned-to` apply only to developers. The output is JSON containing **only** what that viewer may see (see [Developer fixes are private](../README.md#22-developer-fixes-are-private-r5) in the main README). The exact field names in the view are up to you. |
 
 ## 4. Setup and tooling
 
-Candidates may use any tools they prefer. The notes below describe what reviewers will find easiest to run.
+You may use any tools you prefer. The notes below describe what will be easiest for us to run.
 
-- **Language:** the commands are written for Python 3.10 or newer. Another language may be used, provided the same four commands work (a small wrapper script is acceptable) and the repository's README explains how.
-- **README:** the repository's own README should give the steps to run the project from a fresh clone.
-- **Keys and settings:** the model name and API key should be kept in environment variables and listed in a `.env.example` file. Real keys must not be committed.
-- **Model:** any provider or a local model may be used, for example OpenAI, Anthropic, Google, Groq or Ollama. Reviewers run the code with their own key for the same model, so the model used should be stated in the report.
+- **Language:** the commands are written for Python 3.10 or newer. You may use another language, provided the same four commands work (a small wrapper script is acceptable) and your README explains how.
+- **README:** your repository's own README should give the steps to run the project from a fresh clone.
+- **Keys and settings:** keep the model name and API key in environment variables and list them in a `.env.example` file. Do not commit real keys.
+- **Model:** you may use any provider or a local model, for example OpenAI, Anthropic, Google, Groq or Ollama. We run your code with our own key for the same model, so state the model you used in your report.
 - **Paid accounts:** a free tier or a local model is acceptable.
-- **Database:** if a database is used, one that runs locally is preferred (for example Chroma, LanceDB, FAISS, Kùzu, SQLite, or `docker compose up`), so that no external sign-up is needed.
+- **Database:** if you use a database, one that runs locally is preferred (for example Chroma, LanceDB, FAISS, Kùzu, SQLite, or `docker compose up`), so that no external sign-up is needed.
 - **Frameworks:** LangChain, LlamaIndex, LangGraph or plain code are all acceptable. A Dockerfile is welcome.

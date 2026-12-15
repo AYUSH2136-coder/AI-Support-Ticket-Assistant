@@ -166,7 +166,7 @@ Do not add code, screenshots, notebooks or other files inside `submission/`. You
 
 **Submission checklist**
 
-- [ ] Your repository is public, or the reviewers have been added as collaborators.
+- [ ] Your repository is public and submitted before the deadline.
 - [ ] The last commit made before the deadline is treated as your final submission.
 
 **Rules**
