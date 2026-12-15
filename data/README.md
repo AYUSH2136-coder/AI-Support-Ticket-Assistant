@@ -1,34 +1,33 @@
-# The data
+# Data
 
 All data is synthetic or anonymised. Modules: `finance`, `inventory`, `sales`, `procurement`, `hr_payroll`.
 
-Our **knowledge base** has two parts: the module notes (section 1) and the past tickets with their solutions (section 2).
+The **knowledge base** has two parts: the module notes (section 1) and the past tickets with their solutions (section 2).
 
 ## 1. Module notes: `modules/<module>.txt`
 
-One plain-text file per module. They are rough notes written by our support team, **not** official documentation: informal, in no fixed format, and sometimes unsure or incomplete ("not sure", "ask functional"). They explain what each module does, its main flows, and the problems we usually see. **Read these first**: about 30 minutes. You can use them as a knowledge source and cite them. Their IDs are `MOD-FINANCE`, `MOD-INVENTORY`, `MOD-SALES`, `MOD-PROCUREMENT` and `MOD-HR_PAYROLL`.
+There is one plain-text file per module. These are informal notes written by the support team. They are **not** official documentation: they follow no fixed format and are sometimes uncertain or incomplete ("not sure", "ask functional"). They describe what each module does, its main flows and the problems that are commonly seen. These notes should be read first and can be used as a knowledge source and cited. Their IDs are `MOD-FINANCE`, `MOD-INVENTORY`, `MOD-SALES`, `MOD-PROCUREMENT` and `MOD-HR_PAYROLL`.
 
 ## 2. Past tickets (the knowledge base): `tickets/past_tickets.json`
 
-These are the knowledge base your system searches and cites. Our past tickets, each with the full solution that fixed it. One JSON list, one object per ticket. Cite them by `ticket_id`. The tickets cover the five modules and also some that are **not** normal support problems (for example training, hardware, licence questions and new project requests).
+The past tickets form the knowledge base that the system searches and cites. Each ticket includes the full solution that resolved it. The file is a JSON list with one object per ticket. Tickets are cited by `ticket_id`. The tickets cover the five modules and also include some that are **not** standard support problems (for example training, hardware, licence questions and new project requests).
 
 | Field | Meaning |
 |---|---|
-| `ticket_id`, `created_at`, `client_id`, `priority`, `module`, `subject`, `description`, `attachments_text` | The original ticket (same fields as a new ticket, see `schema/ticket_input.schema.json`). `module` is the module the client picked on the portal. It can be correct, wrong or empty, so do not trust it. |
-| `root_cause` | Root cause: why the problem happened |
-| `solution` | The full written solution: what the problem was, what to do, who does it, and what to avoid |
-| `resolution_steps` | The same fix as a list of steps, with menu paths, roles and settings |
-| `error_codes` | Error codes seen in this ticket (may be empty) |
-| `config_keys` | System settings involved (may be empty) |
-| `resolved_by_role` | Who fixed it: `functional`, `support` or `developer` |
-| `time_to_resolve_hours` | How long it took |
+| `ticket_id`, `created_at`, `client_id`, `priority`, `module`, `subject`, `description`, `attachments_text` | The original ticket, with the same fields as a new ticket (see `schema/ticket_input.schema.json`). `module` is the module the client selected on the portal. It can be correct, wrong or empty, and should not be relied on. |
+| `root_cause` | Why the problem occurred. |
+| `solution` | The full written solution: what the problem was, what to do, who does it, and what to avoid. |
+| `resolution_steps` | The same fix as a list of steps, with menu paths, roles and settings. |
+| `error_codes` | Error codes seen in the ticket (may be empty). |
+| `config_keys` | System settings involved (may be empty). |
+| `resolved_by_role` | Who resolved the ticket: `functional`, `support` or `developer`. |
+| `time_to_resolve_hours` | How long the ticket took to resolve. |
 
-Tip: `error_codes` and `config_keys` are useful links if you want to build a knowledge graph.
-
+`error_codes` and `config_keys` can serve as links if a knowledge graph is built.
 
 ## 3. Practice tickets: `tickets/practice_tickets.json`
 
-A small practice exam: tickets with the correct answers, for testing your system. These are **not** in `past_tickets.json`, so do not add them to your knowledge base. Otherwise your numbers will look better than they are. **Compute `submission/metrics.json` on this file.** Each item is:
+The practice set contains tickets with correct answers, for testing the system. These tickets are **not** part of `past_tickets.json` and must not be added to the knowledge base, otherwise the results will look better than they are. **`submission/metrics.json` is computed on this file.** Each item has the following form:
 
 ```json
 {"input": { ...a ticket, same fields as a new ticket... },
@@ -37,15 +36,13 @@ A small practice exam: tickets with the correct answers, for testing your system
 
 | `gold` field | Meaning |
 |---|---|
-| `solvable_by_ai` | true or false. True means this is a normal support problem the assistant should try to handle. It does **not** mean our data has the answer. A real problem we have no answer for is still true. Things like training or new features are false. |
-| `is_clear` | true or false |
-| `module` | The correct module |
-| `requires_technical_team` | true if a developer is needed |
-| `relevant_source_ids` | Knowledge-base sources a good answer would use: past ticket IDs and/or module note IDs (may be empty) |
-| `reference_solution` | A short correct answer written by our support team |
-
-Your `evaluate` command must ignore any other fields it finds in `gold`.
+| `solvable_by_ai` | True or false. True means the ticket is a standard support problem that the assistant should attempt to handle. It does **not** mean the data contains the answer: a genuine problem with no answer in the data is still true. Requests such as training or new features are false. |
+| `is_clear` | True or false. |
+| `module` | The correct module. |
+| `requires_technical_team` | True if a developer is needed. |
+| `relevant_source_ids` | The knowledge-base sources a good answer would use: past ticket IDs and/or module note IDs (may be empty). |
+| `reference_solution` | A short correct answer written by the support team. |
 
 ## 4. Schemas: `schema/`
 
-These describe the exact JSON formats. Your output must follow `prediction.schema.json` and `metrics.schema.json`. Full examples are in `../examples/`.
+The schemas define the exact JSON formats. The system's output must follow `prediction.schema.json`, and `metrics.json` must follow `metrics.schema.json`. Complete examples are in `../examples/`.
