@@ -124,7 +124,7 @@ We are not looking for a particular framework or architecture. You may use tradi
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | Read [`data/README.md`](data/README.md) and the module notes in [`data/modules/`](data/modules/).                                                                             |
 | 2    | Read [`docs/BUILD.md`](docs/BUILD.md) to understand what to output and which commands to support.                                                                             |
-| 3    | Read [`validation/VALIDATION.md`](validation/VALIDATION.md) to see how the metrics are calculated. You need this to build the `evaluate` command.                             |
+| 3    | Read [`validation/VALIDATION.md`](validation/VALIDATION.md) . It defines the five metrics. Your `evaluate` command must calculate them exactly as described there.      |
 | 4    | Design and build your system.                                                                                                                                                 |
 | 5    | Generate `metrics.json` and run the validation script, as described in [`validation/VALIDATION.md`](validation/VALIDATION.md).                                                |
 | 6    | Read [`docs/REPORT.md`](docs/REPORT.md) and write your `report.md` using [`submission_templates/report.md`](submission_templates/report.md).                                   |
