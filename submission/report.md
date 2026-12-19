@@ -1,6 +1,6 @@
 ---
 candidate_name: "Ayush Pradhan"
-github_repo: ""
+github_repo: "https://github.com/AYUSH2136-coder/AI-Support-Ticket-Assistant.git"
 llm_models: [none]                # provider, model and purpose, e.g. ["OpenAI gpt-x (solutions)"]. Use ["none"] if no LLM is used.
 embedding_model: "TF-IDF"           # e.g. "bge-small-en". Use "none" if none is used.
 retrieval: "Hybrid: exact_code_matching + TF-IDF + BM25"                 # one line, e.g. "BM25 + vector search, top 5"
